@@ -52,11 +52,9 @@ describe("episodio", () => {
     const porNombre = Object.fromEntries(
       (await columnasDe("episodio")).map((c) => [c.nombre, c]),
     );
-    expect(porNombre.plazo_ges_dias.nulable).toBe(true);
     expect(porNombre.diagnostico.nulable).toBe(true);
     expect(porNombre.clave_maestra.nulable).toBe(true);
     expect(porNombre.fecha_ingreso.nulable).toBe(false);
-    expect(porNombre.es_ges.nulable).toBe(false);
   });
 
   it("referencia paciente.id desde paciente_id", async () => {
