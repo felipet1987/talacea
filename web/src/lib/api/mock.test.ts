@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { DIAS_SIN_MOVIMIENTO } from "@/lib/dominio/tipos";
 import { reiniciarStore } from "@/lib/store/store";
 import {
   esquemaEpisodio,
@@ -84,6 +85,21 @@ describe("la traducción del dominio al contrato", () => {
     const metricas = await obtenerMetricas();
     const abiertos = (await obtenerPacientes()).filter((e) => !e.cerrado);
     expect(metricas.enEspera).toBe(abiertos.length);
+  });
+
+  it("no cuenta como sin movimiento a los episodios ya egresados", async () => {
+    const episodios = await obtenerPacientes();
+    const cerradoQuieto = episodios.filter(
+      (e) => e.cerrado && e.diasSinMovimiento > DIAS_SIN_MOVIMIENTO,
+    );
+
+    // El seed trae un egresado que no se mueve hace 200 días: si contara,
+    // quedaría en esta métrica para siempre.
+    expect(cerradoQuieto.length).toBeGreaterThan(0);
+    expect((await obtenerMetricas()).sinMovimiento).toBe(
+      episodios.filter((e) => e.diasSinMovimiento > DIAS_SIN_MOVIMIENTO).length -
+        cerradoQuieto.length,
+    );
   });
 
   it("reparte cada especialidad entre en espera y cerrados", async () => {

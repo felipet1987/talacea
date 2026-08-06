@@ -35,9 +35,24 @@ describe("obtenerMetricas", () => {
   it("usa el mismo umbral que el dominio para los casos sin movimiento", () => {
     const items = obtenerPacientes();
     const esperado = items.filter(
-      (i) => i.diasSinMovimiento > DIAS_SIN_MOVIMIENTO,
+      (i) => !i.cerrado && i.diasSinMovimiento > DIAS_SIN_MOVIMIENTO,
     ).length;
     expect(obtenerMetricas().sinMovimiento).toBe(esperado);
+  });
+
+  it("no cuenta como sin movimiento a los episodios ya egresados", () => {
+    // epi-8 egresó hace 200 días: nunca volverá a moverse, así que contarlo
+    // aquí lo dejaría en la métrica para siempre. Es el mismo episodio que ya
+    // queda fuera de «en espera» y que el semáforo pinta verde.
+    const items = obtenerPacientes();
+    const cerradoQuieto = items.filter(
+      (i) => i.cerrado && i.diasSinMovimiento > DIAS_SIN_MOVIMIENTO,
+    );
+
+    expect(cerradoQuieto.map((i) => i.episodio.id)).toEqual(["epi-8"]);
+    expect(obtenerMetricas().sinMovimiento).toBe(
+      items.filter((i) => i.diasSinMovimiento > DIAS_SIN_MOVIMIENTO).length - 1,
+    );
   });
 
   it("expresa la trazabilidad como porcentaje entre 0 y 100", () => {
@@ -195,11 +210,21 @@ describe("obtenerCola", () => {
 });
 
 describe("obtenerListas", () => {
-  it("resume cada especialidad con su total y sus casos rojos", () => {
+  it("resume cada especialidad con los que esperan y sus casos rojos", () => {
     const { especialidades } = obtenerListas();
     const trauma = especialidades.find((e) => e.nombre === "Traumatología")!;
-    expect(trauma.total).toBe(2);
+    expect(trauma.enEspera).toBe(2);
+    expect(trauma.cerrados).toBe(0);
     expect(trauma.rojos).toBe(1);
+  });
+
+  it("separa a los egresados del conteo de la especialidad", () => {
+    // El único cerrado del seed es de Nefrología: la especialidad no tiene a
+    // nadie esperando, y decir que tiene uno sería contar a quien ya salió.
+    const { especialidades } = obtenerListas();
+    const nefro = especialidades.find((e) => e.nombre === "Nefrología")!;
+    expect(nefro.enEspera).toBe(0);
+    expect(nefro.cerrados).toBe(1);
   });
 
   it("filtra los items por especialidad", () => {

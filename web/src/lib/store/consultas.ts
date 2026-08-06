@@ -62,7 +62,9 @@ export interface Metricas {
 
 export interface ResumenEspecialidad {
   nombre: string;
-  total: number;
+  /** Excluye los egresados, igual que el resumen del contrato. */
+  enEspera: number;
+  cerrados: number;
   rojos: number;
 }
 
@@ -220,8 +222,12 @@ export function obtenerMetricas(): Metricas {
   return {
     // Los episodios ya egresados salieron de la lista: no siguen esperando.
     enEspera: items.filter((i) => !i.cerrado).length,
-    sinMovimiento: items.filter((i) => i.diasSinMovimiento > DIAS_SIN_MOVIMIENTO)
-      .length,
+    // Y tampoco cuentan aquí: un egresado no vuelve a tener movimiento nunca,
+    // así que entraría en esta métrica para siempre. «Sin movimiento» señala
+    // casos abandonados en la lista, no casos que ya salieron de ella.
+    sinMovimiento: items.filter(
+      (i) => !i.cerrado && i.diasSinMovimiento > DIAS_SIN_MOVIMIENTO,
+    ).length,
     trazabilidadOk: Math.round(promedio),
     flujoMensual,
   };
@@ -252,7 +258,8 @@ export function obtenerListas(especialidad?: string): {
     const delGrupo = items.filter((i) => i.episodio.especialidad === nombre);
     return {
       nombre,
-      total: delGrupo.length,
+      enEspera: delGrupo.filter((i) => !i.cerrado).length,
+      cerrados: delGrupo.filter((i) => i.cerrado).length,
       rojos: delGrupo.filter((i) => i.riesgo === "rojo").length,
     };
   });

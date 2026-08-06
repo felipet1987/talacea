@@ -181,8 +181,11 @@ export async function obtenerMetricas(): Promise<Metricas> {
   return {
     // Un episodio egresado dejó de esperar: no cuenta en la lista.
     enEspera: episodios.filter((e) => !e.cerrado).length,
-    sinMovimiento: episodios.filter((e) => e.diasSinMovimiento > DIAS_SIN_MOVIMIENTO)
-      .length,
+    // Tampoco cuenta como «sin movimiento»: un episodio cerrado no vuelve a
+    // moverse, así que entraría en esta métrica para siempre.
+    sinMovimiento: episodios.filter(
+      (e) => !e.cerrado && e.diasSinMovimiento > DIAS_SIN_MOVIMIENTO,
+    ).length,
     trazabilidadOk: Math.round(promedio),
     propuestasPendientes: store.propuestas.filter((p) => p.estado === "pendiente")
       .length,
