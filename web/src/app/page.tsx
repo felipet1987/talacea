@@ -16,6 +16,7 @@ import {
   resumenPorPrioridad,
   type RangoEspera,
 } from "@/lib/dominio/espera";
+import { DIAS_ESPERA_CRITICA } from "@/lib/dominio/tipos";
 
 export default async function DashboardPage({
   searchParams,
@@ -126,10 +127,12 @@ export default async function DashboardPage({
           detalle={`${prioridad.alta} de prioridad alta · ${prioridad.media} media · ${prioridad.baja} baja`}
         />
         <KpiCard
-          etiqueta="Fuera de plazo"
-          valor={metricas.fueraDePlazo.toLocaleString("es-CL")}
-          detalle="episodios GES vencidos"
-          alerta={metricas.fueraDePlazo > 0}
+          etiqueta="Espera crítica"
+          valor={episodios
+            .filter((e) => e.diasEspera > DIAS_ESPERA_CRITICA)
+            .length.toLocaleString("es-CL")}
+          detalle={`más de ${esperaLegible(DIAS_ESPERA_CRITICA)} esperando`}
+          alerta={episodios.some((e) => e.diasEspera > DIAS_ESPERA_CRITICA)}
         />
         <KpiCard
           etiqueta="Sin movimiento"
