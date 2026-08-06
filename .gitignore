@@ -1,6 +1,9 @@
 # Sistema
 .DS_Store
 
+# Backend: se mantiene fuera del repositorio publico
+api/
+
 # Entornos y secretos
 .env
 .env.*
