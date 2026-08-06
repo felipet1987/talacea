@@ -22,8 +22,6 @@ function episodio(hitos: Hito[]): Episodio {
     establecimiento: "Hospital Regional",
     fechaIngreso: "2026-03-01",
     fechaUltimoMovimiento: "2026-07-30",
-    esGes: false,
-    plazoGesDias: null,
     hitos,
   };
 }

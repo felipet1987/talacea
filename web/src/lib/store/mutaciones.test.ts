@@ -180,14 +180,6 @@ describe("revisarInterconsulta", () => {
     expect(episodio.hitos.map((h) => h.tipo)).toEqual(["derivacion"]);
   });
 
-  it("el episodio nace sin plazo GES: no se le supone un vencimiento", () => {
-    const ic = revisarInterconsulta("ic-p-1", { decision: "aceptada" })!;
-    const episodio = obtenerStore().episodios.find((e) => e.id === ic.episodioId)!;
-
-    expect(episodio.esGes).toBe(false);
-    expect(episodio.plazoGesDias).toBeNull();
-  });
-
   it("rechazar no crea episodio", () => {
     const antes = obtenerStore().episodios.length;
     const ic = revisarInterconsulta("ic-p-2", {

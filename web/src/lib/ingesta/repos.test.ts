@@ -29,8 +29,6 @@ function datosEpisodio(cambios: Partial<EpisodioNormalizado> = {}): EpisodioNorm
     establecimiento: "Hospital Base",
     fechaIngreso: "2025-01-15",
     fechaUltimoMovimiento: "2025-03-20",
-    esGes: false,
-    plazoGesDias: null,
     estadoRuta: "derivacion",
     codigoDiagnostico: null,
     diagnostico: null,

@@ -14,19 +14,13 @@ function item(id: string, cambios: Partial<Episodio> = {}) {
       establecimiento: "Hospital A",
       fechaIngreso: "2026-08-01",
       fechaUltimoMovimiento: "2026-08-01",
-      esGes: false,
-      plazoGesDias: null,
       hitos: [],
       ...cambios,
     } satisfies Episodio,
   };
 }
 
-const ROJO = item("rojo", {
-  esGes: true,
-  plazoGesDias: 60,
-  fechaIngreso: "2026-05-01",
-});
+const ROJO = item("rojo", { fechaIngreso: "2026-05-01" });
 const AMBAR = item("ambar", { fechaUltimoMovimiento: "2026-06-01" });
 const VERDE = item("verde", { especialidad: "Oftalmología" });
 

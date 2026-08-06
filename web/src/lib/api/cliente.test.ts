@@ -3,7 +3,6 @@ import { ErrorApi, obtenerFicha, obtenerMetricas, resolverPropuesta } from "./cl
 
 const METRICAS = {
   enEspera: 500,
-  fueraDePlazo: 0,
   sinMovimiento: 17,
   trazabilidadOk: 26,
   propuestasPendientes: 3,

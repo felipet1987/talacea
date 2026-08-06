@@ -6,10 +6,9 @@
  * pantallas que hoy dependen de FastAPI puedan mostrarse sin backend.
  *
  * La traducción no es cosmética: el contrato aplana paciente y episodio en un
- * solo objeto, expone el RUT como texto canónico y la edad como tramo, y nulifica
- * los campos GES cuando el episodio no es GES. El dominio interno modela esas
- * tres cosas de otra manera, así que cada diferencia se resuelve aquí y no en
- * las pantallas.
+ * solo objeto, y expone el RUT como texto canónico y la edad como tramo. El
+ * dominio interno modela esas dos cosas de otra manera, así que cada diferencia
+ * se resuelve aquí y no en las pantallas.
  *
  * Es un sustituto de la API, no del esquema: `mock.test.ts` valida cada salida
  * contra los esquemas zod de `contrato.ts`, de modo que un cambio del contrato
@@ -19,12 +18,7 @@
 import { flujoMensualMock } from "@/lib/data/flujo-mock";
 import { coberturaFuentes } from "@/lib/dominio/cobertura";
 import { episodioCerrado } from "@/lib/dominio/episodio";
-import {
-  clasificarRiesgo,
-  diasEspera,
-  diasSinMovimiento,
-  estadoGes,
-} from "@/lib/dominio/riesgo";
+import { clasificarRiesgo, diasEspera, diasSinMovimiento } from "@/lib/dominio/riesgo";
 import { calcularDv } from "@/lib/dominio/rut";
 import type {
   Episodio as EpisodioDominio,
@@ -86,7 +80,6 @@ function aEpisodio(
   pacientes: PacienteDominio[],
   hoy: Date,
 ): Episodio {
-  const ges = estadoGes(episodio, hoy);
   return {
     id: episodio.id,
     paciente: aPaciente(pacientes.find((p) => p.id === episodio.pacienteId)!),
@@ -94,19 +87,9 @@ function aEpisodio(
     establecimiento: episodio.establecimiento,
     fechaIngreso: episodio.fechaIngreso,
     fechaUltimoMovimiento: episodio.fechaUltimoMovimiento,
-    esGes: episodio.esGes,
-    plazoGesDias: episodio.plazoGesDias,
     diasEspera: diasEspera(episodio, hoy),
     diasSinMovimiento: diasSinMovimiento(episodio, hoy),
     riesgo: clasificarRiesgo(episodio, hoy),
-    ges: {
-      aplica: ges.aplica,
-      // El dominio usa 0 como relleno cuando no aplica; el contrato exige `null`,
-      // porque el día 0 de un plazo GES es un valor legítimo.
-      diaActual: ges.aplica ? ges.diaActual : null,
-      plazo: ges.aplica ? ges.plazo : null,
-      vencido: ges.vencido,
-    },
     estadoRuta: estadoRuta(episodio),
     cerrado: episodioCerrado(episodio),
   };
@@ -198,7 +181,6 @@ export async function obtenerMetricas(): Promise<Metricas> {
   return {
     // Un episodio egresado dejó de esperar: no cuenta en la lista.
     enEspera: episodios.filter((e) => !e.cerrado).length,
-    fueraDePlazo: episodios.filter((e) => e.ges.aplica && e.ges.vencido).length,
     sinMovimiento: episodios.filter((e) => e.diasSinMovimiento > DIAS_SIN_MOVIMIENTO)
       .length,
     trazabilidadOk: Math.round(promedio),

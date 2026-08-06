@@ -49,8 +49,6 @@ export async function upsertEpisodio(
     establecimiento: datos.establecimiento,
     fechaIngreso: datos.fechaIngreso,
     fechaUltimoMovimiento: datos.fechaUltimoMovimiento,
-    esGes: datos.esGes,
-    plazoGesDias: datos.plazoGesDias,
     estadoRuta: datos.estadoRuta,
     codigoDiagnostico: datos.codigoDiagnostico,
     diagnostico: datos.diagnostico,

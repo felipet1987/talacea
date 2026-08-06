@@ -2,7 +2,6 @@ import {
   DIAS_ESPERA_CRITICA,
   DIAS_SIN_MOVIMIENTO,
   type Episodio,
-  type EstadoGes,
   type Riesgo,
 } from "./tipos";
 
@@ -28,20 +27,6 @@ export function diasEspera(episodio: Episodio, hoy: Date): number {
 
 export function diasSinMovimiento(episodio: Episodio, hoy: Date): number {
   return diasEntre(episodio.fechaUltimoMovimiento, hoy);
-}
-
-export function estadoGes(episodio: Episodio, hoy: Date): EstadoGes {
-  if (!episodio.esGes || episodio.plazoGesDias === null) {
-    return { aplica: false, diaActual: 0, plazo: 0, vencido: false };
-  }
-
-  const diaActual = diasEspera(episodio, hoy);
-  return {
-    aplica: true,
-    diaActual,
-    plazo: episodio.plazoGesDias,
-    vencido: diaActual >= episodio.plazoGesDias,
-  };
 }
 
 /**

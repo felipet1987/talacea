@@ -1,12 +1,7 @@
 import { coberturaFuentes, type Cobertura } from "@/lib/dominio/cobertura";
 import { filtrarCola, type FiltrosCola } from "@/lib/dominio/cola";
 import { episodioCerrado } from "@/lib/dominio/episodio";
-import {
-  clasificarRiesgo,
-  diasEspera,
-  diasSinMovimiento,
-  estadoGes,
-} from "@/lib/dominio/riesgo";
+import { clasificarRiesgo, diasEspera, diasSinMovimiento } from "@/lib/dominio/riesgo";
 import {
   contarDecisiones,
   hayDesviacion,
@@ -17,7 +12,6 @@ import {
 import {
   DIAS_SIN_MOVIMIENTO,
   type Episodio,
-  type EstadoGes,
   type Fuente,
   type Incidencia,
   type Interconsulta,
@@ -37,7 +31,6 @@ export interface ItemCola {
   riesgo: Riesgo;
   diasEspera: number;
   diasSinMovimiento: number;
-  ges: EstadoGes;
   propuesta: Propuesta | null;
   /** `true` cuando el episodio ya egresó: dejó de estar en espera. */
   cerrado: boolean;
@@ -62,7 +55,6 @@ export interface PuntoFlujo {
 
 export interface Metricas {
   enEspera: number;
-  fueraDePlazo: number;
   sinMovimiento: number;
   trazabilidadOk: number;
   flujoMensual: PuntoFlujo[];
@@ -80,7 +72,6 @@ export interface DetallePaciente {
   riesgo: Riesgo;
   diasEspera: number;
   diasSinMovimiento: number;
-  ges: EstadoGes;
   cobertura: Cobertura;
   propuestas: Propuesta[];
   /** `true` cuando el episodio ya egresó: dejó de estar en espera. */
@@ -109,7 +100,6 @@ function construirItem(
     riesgo: clasificarRiesgo(episodio, hoy),
     diasEspera: diasEspera(episodio, hoy),
     diasSinMovimiento: diasSinMovimiento(episodio, hoy),
-    ges: estadoGes(episodio, hoy),
     propuesta:
       propuestas.find(
         (p) => p.episodioId === episodio.id && p.estado === "pendiente",
@@ -230,7 +220,6 @@ export function obtenerMetricas(): Metricas {
   return {
     // Los episodios ya egresados salieron de la lista: no siguen esperando.
     enEspera: items.filter((i) => !i.cerrado).length,
-    fueraDePlazo: items.filter((i) => i.ges.aplica && i.ges.vencido).length,
     sinMovimiento: items.filter((i) => i.diasSinMovimiento > DIAS_SIN_MOVIMIENTO)
       .length,
     trazabilidadOk: Math.round(promedio),
@@ -294,7 +283,6 @@ export function obtenerDetallePaciente(pacienteId: string): DetallePaciente | nu
     riesgo: clasificarRiesgo(episodio, creadoEn),
     diasEspera: diasEspera(episodio, creadoEn),
     diasSinMovimiento: diasSinMovimiento(episodio, creadoEn),
-    ges: estadoGes(episodio, creadoEn),
     cobertura: coberturaFuentes(episodio.hitos, fuentes),
     propuestas: propuestas.filter((p) => p.episodioId === episodio.id),
     cerrado: episodioCerrado(episodio),
@@ -338,10 +326,7 @@ export interface ResumenNavegacion {
   /** El caso con menos margen, o `null` si no queda nada urgente. */
   masApremiante: {
     especialidad: string;
-    diaActual: number;
-    plazo: number;
     diasSinMovimiento: number;
-    esGes: boolean;
   } | null;
   /** Interconsultas del Priorizador que esperan decisión médica. */
   interconsultasPendientes: number;
@@ -380,10 +365,7 @@ export function obtenerResumenNavegacion(): ResumenNavegacion {
     masApremiante: primero
       ? {
           especialidad: primero.episodio.especialidad,
-          diaActual: primero.ges.diaActual,
-          plazo: primero.ges.plazo,
           diasSinMovimiento: primero.diasSinMovimiento,
-          esGes: primero.ges.aplica,
         }
       : null,
   };

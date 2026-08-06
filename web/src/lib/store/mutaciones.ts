@@ -145,14 +145,7 @@ const VERBO: Record<DecisionInterconsulta, string> = {
   escalada: "escaló",
 };
 
-/**
- * Crea el episodio que la interconsulta aceptada origina.
- *
- * Nace **sin plazo GES**: la interconsulta no trae de ninguna fuente el plazo
- * que le correspondería, y suponerle uno haría que el caso empezara a contar
- * contra un vencimiento inventado. Entra como episodio común y el plazo se
- * asigna después, cuando exista el dato.
- */
+/** Crea el episodio que la interconsulta aceptada origina. */
 function crearEpisodioDesdeInterconsulta(
   interconsulta: Interconsulta,
   fecha: string,
@@ -168,8 +161,6 @@ function crearEpisodioDesdeInterconsulta(
     establecimiento: interconsulta.establecimiento,
     fechaIngreso: interconsulta.fechaIngreso,
     fechaUltimoMovimiento: fecha,
-    esGes: false,
-    plazoGesDias: null,
     hitos: [
       {
         id: `${id}-hito-1`,

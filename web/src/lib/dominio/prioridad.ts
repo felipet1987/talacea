@@ -13,7 +13,7 @@ export interface ConteoDecisiones {
  *
  * Se llama **sospecha** y no prioridad: mide cuán probable es la condición que
  * el modelo sospecha, no la urgencia con que el caso debe atenderse. La lista
- * de espera sí habla de prioridad —GES por vencer, tiempo sin movimiento— y
+ * de espera sí habla de prioridad —espera acumulada, tiempo sin movimiento— y
  * son dos ejes distintos. Comparten los tres colores porque comparten la
  * escala, pero nunca el sustantivo.
  */

@@ -40,12 +40,6 @@ describe("obtenerMetricas", () => {
     expect(obtenerMetricas().sinMovimiento).toBe(esperado);
   });
 
-  it("cuenta como fuera de plazo solo los GES vencidos", () => {
-    // Traumatología (820 días, plazo 60) y Neurocirugía (1.100 días, plazo 90).
-    // Los demás episodios GES del seed siguen dentro de su plazo.
-    expect(obtenerMetricas().fueraDePlazo).toBe(2);
-  });
-
   it("expresa la trazabilidad como porcentaje entre 0 y 100", () => {
     const { trazabilidadOk } = obtenerMetricas();
     expect(trazabilidadOk).toBeGreaterThanOrEqual(0);
@@ -111,8 +105,6 @@ describe("fechasDeEstado", () => {
     establecimiento: "Hospital",
     fechaIngreso,
     fechaUltimoMovimiento: fechaIngreso,
-    esGes: false,
-    plazoGesDias: null,
     hitos: hitos.map(
       ([tipo, fecha], i): Hito => ({
         id: `hito-${i}`,

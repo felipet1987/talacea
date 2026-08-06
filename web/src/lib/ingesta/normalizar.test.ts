@@ -122,16 +122,6 @@ describe("normalizar, fila valida", () => {
     expect(resultado.episodio.fechaUltimoMovimiento).toBe("2025-01-15");
   });
 
-  it("marca GES solo con la S", () => {
-    const conGes = normalizar(fila({ ges: "S" }));
-    const sinGes = normalizar(fila({ ges: "N" }));
-    if (esFilaInvalida(conGes) || esFilaInvalida(sinGes)) throw new Error("filas validas");
-    expect(conGes.episodio.esGes).toBe(true);
-    expect(sinGes.episodio.esGes).toBe(false);
-    // La maestra no reporta el plazo: no se inventa uno.
-    expect(conGes.episodio.plazoGesDias).toBeNull();
-  });
-
   it("usa la clave del staging como clave maestra, no la especialidad recortada", () => {
     const resultado = normalizar(fila());
     if (esFilaInvalida(resultado)) throw new Error("se esperaba una fila valida");

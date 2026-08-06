@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fechaRelativa } from "@/lib/fecha";
 import type { Episodio } from "./tipos";
-import {
-  clasificarRiesgo,
-  diasEspera,
-  diasSinMovimiento,
-  estadoGes,
-} from "./riesgo";
+import { clasificarRiesgo, diasEspera, diasSinMovimiento } from "./riesgo";
 
 const HOY = new Date("2026-08-05T12:00:00Z");
 
@@ -32,8 +27,6 @@ function episodio(cambios: Partial<Episodio> = {}): Episodio {
     establecimiento: "Hospital A",
     fechaIngreso: "2026-08-01",
     fechaUltimoMovimiento: "2026-08-01",
-    esGes: false,
-    plazoGesDias: null,
     hitos: [],
     ...cambios,
   };
@@ -56,40 +49,6 @@ describe("diasSinMovimiento", () => {
       fechaUltimoMovimiento: "2026-07-26",
     });
     expect(diasSinMovimiento(e, HOY)).toBe(10);
-  });
-});
-
-describe("estadoGes", () => {
-  it("no aplica cuando el episodio no es GES", () => {
-    expect(estadoGes(episodio(), HOY)).toEqual({
-      aplica: false,
-      diaActual: 0,
-      plazo: 0,
-      vencido: false,
-    });
-  });
-
-  it("informa el día actual dentro del plazo", () => {
-    const e = episodio({
-      esGes: true,
-      plazoGesDias: 60,
-      fechaIngreso: "2026-06-08",
-    });
-    expect(estadoGes(e, HOY)).toEqual({
-      aplica: true,
-      diaActual: 58,
-      plazo: 60,
-      vencido: false,
-    });
-  });
-
-  it("marca vencido cuando la espera alcanza el plazo", () => {
-    const e = episodio({
-      esGes: true,
-      plazoGesDias: 60,
-      fechaIngreso: "2026-06-06",
-    });
-    expect(estadoGes(e, HOY).vencido).toBe(true);
   });
 });
 
