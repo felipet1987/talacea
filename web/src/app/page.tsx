@@ -176,7 +176,7 @@ export default async function DashboardPage({
             </Link>
           </p>
         ) : (
-          <Tabla encabezados={["Nivel", "Paciente", "Especialidad", "Espera", "Plazo"]}>
+          <Tabla encabezados={["Nivel", "Paciente", "Especialidad", "Espera"]}>
             {episodios.map((episodio) => (
               <FilaEpisodio key={episodio.id} item={episodio} />
             ))}
