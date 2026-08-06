@@ -167,17 +167,25 @@ const PLANTILLAS: PlantillaEpisodio[] = [
       { tipo: "agendamiento", diasAtras: 3, fuentes: ["HIS"] },
     ],
   },
-  // Verde: ruta completa hasta el egreso.
+  // Verde: ruta completa hasta el egreso, después de una espera larguísima.
+  //
+  // Es el caso que obliga a distinguir «cuánto lleva» de «cuánto esperó»:
+  // ingresó hace más de cuatro años, se atendió hace siete meses y egresó poco
+  // después. `diasEspera` sigue creciendo desde el ingreso, así que sin este
+  // episodio en el seed ninguna pantalla mostraría lo que pasa cuando un
+  // egresado supera el umbral crítico. El egreso queda además muy por encima
+  // del umbral de movimiento, para que se vea que un caso cerrado no puede
+  // contarse como «sin movimiento».
   {
     especialidad: "Nefrología",
-    diasIngreso: 140,
-    diasUltimoMovimiento: 6,
+    diasIngreso: 1500,
+    diasUltimoMovimiento: 200,
     hitos: [
-      { tipo: "derivacion", diasAtras: 140, fuentes: ["HIS", "SIGTE"] },
-      { tipo: "priorizacion", diasAtras: 120, fuentes: ["SIGTE"] },
-      { tipo: "agendamiento", diasAtras: 40, fuentes: ["HIS", "EXCEL_SOME"] },
-      { tipo: "atencion", diasAtras: 20, fuentes: ["HIS"] },
-      { tipo: "egreso", diasAtras: 6, fuentes: ["HIS", "PDF"] },
+      { tipo: "derivacion", diasAtras: 1500, fuentes: ["HIS", "SIGTE"] },
+      { tipo: "priorizacion", diasAtras: 1440, fuentes: ["SIGTE"] },
+      { tipo: "agendamiento", diasAtras: 260, fuentes: ["HIS", "EXCEL_SOME"] },
+      { tipo: "atencion", diasAtras: 210, fuentes: ["HIS"] },
+      { tipo: "egreso", diasAtras: 200, fuentes: ["HIS", "PDF"] },
     ],
   },
   // Verde: en espera de hora, todo al día.
@@ -264,7 +272,9 @@ const PROPUESTAS_RESUELTAS: Array<{
     accion: "Cerrar episodio",
     accionAprobada: "Cerrar episodio y notificar al CESFAM de origen",
     estado: "aprobada",
-    diasAtras: 5,
+    // Después del egreso del episodio 8, que ocurrió hace 200 días: una
+    // propuesta de cierre no puede resolverse antes de que el caso cierre.
+    diasAtras: 195,
     nota: "Se agrega la notificación al CESFAM, que la propuesta no contemplaba.",
   },
   {
@@ -326,7 +336,7 @@ const INTERCONSULTAS_REVISADAS: Array<{
   { indice: 4, motivoDerivacion: "cancer", motivo: "Adenopatía cervical persistente, 6 semanas", comorbilidades: "Ex fumador", probabilidad: 0.71, decision: "aceptada", diasIngreso: 2200, diasRevision: 2199, justificacion: null },
   { indice: 5, motivoDerivacion: "cancer", motivo: "Hematuria macroscópica sin dolor", comorbilidades: "Hipertensión arterial", probabilidad: 0.77, decision: "aceptada", diasIngreso: 1470, diasRevision: 1469, justificacion: null },
   { indice: 6, motivoDerivacion: "cancer", motivo: "Tos con expectoración hemoptoica", comorbilidades: "EPOC", probabilidad: 0.63, decision: "aceptada", diasIngreso: 40, diasRevision: 39, justificacion: null },
-  { indice: 7, motivoDerivacion: "cancer", motivo: "Masa abdominal palpable en hipocondrio derecho", comorbilidades: "Obesidad", probabilidad: 0.79, decision: "aceptada", diasIngreso: 120, diasRevision: 119, justificacion: null },
+  { indice: 7, motivoDerivacion: "cancer", motivo: "Masa abdominal palpable en hipocondrio derecho", comorbilidades: "Obesidad", probabilidad: 0.79, decision: "aceptada", diasIngreso: 1510, diasRevision: 1509, justificacion: null },
   { indice: 8, motivoDerivacion: "cancer", motivo: "Cefalea matinal de dos semanas", comorbilidades: "Migraña conocida", probabilidad: 0.44, decision: "rechazada", diasIngreso: 20, diasRevision: 19, justificacion: "Patrón compatible con la migraña que la paciente ya tiene en control. Se indica seguimiento en atención primaria." },
   { indice: 9, motivoDerivacion: "cancer", motivo: "Baja de peso de 3 kg en seis meses", comorbilidades: "Hipotiroidismo", probabilidad: 0.47, decision: "rechazada", diasIngreso: 26, diasRevision: 25, justificacion: "La baja de peso se explica por el ajuste reciente de levotiroxina." },
   { indice: 10, motivoDerivacion: "cancer", motivo: "Dolor lumbar con antecedente oncológico familiar", comorbilidades: "Artrosis", probabilidad: 0.55, decision: "escalada", diasIngreso: 14, diasRevision: 13, justificacion: "Escalada para segunda opinión: el antecedente familiar no está documentado." },

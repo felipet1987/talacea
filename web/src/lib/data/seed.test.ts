@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { clasificarRiesgo, diasEspera } from "@/lib/dominio/riesgo";
+import { episodioCerrado } from "@/lib/dominio/episodio";
+import {
+  clasificarRiesgo,
+  diasEspera,
+  diasSinMovimiento,
+} from "@/lib/dominio/riesgo";
 import { hayDesviacion, nivelSospecha, tasaRechazo } from "@/lib/dominio/prioridad";
+import { DIAS_ESPERA_CRITICA, DIAS_SIN_MOVIMIENTO } from "@/lib/dominio/tipos";
 import { crearSeed } from "./seed";
 
 const HOY = new Date("2026-08-05T12:00:00Z");
@@ -91,6 +97,39 @@ describe("calibración del seed contra el umbral de espera", () => {
     const { episodios } = crearSeed(HOY);
     for (const episodio of episodios) {
       expect(Math.abs(diasEspera(episodio, HOY) - 365)).toBeGreaterThan(5);
+    }
+  });
+
+  it("hay un egresado que acumuló más espera que el umbral crítico", () => {
+    // Sin este caso, el trato del egresado —verde en el semáforo, fuera de «en
+    // espera», fuera de «sin movimiento»— no se ve en ninguna pantalla: el
+    // único cerrado quedaría siempre por debajo de los dos umbrales.
+    const { episodios } = crearSeed(HOY);
+    const cerrados = episodios.filter(episodioCerrado);
+
+    expect(cerrados.length).toBeGreaterThan(0);
+    expect(
+      cerrados.some(
+        (e) =>
+          diasEspera(e, HOY) > DIAS_ESPERA_CRITICA &&
+          diasSinMovimiento(e, HOY) > DIAS_SIN_MOVIMIENTO,
+      ),
+    ).toBe(true);
+  });
+
+  it("ningún hito antecede al ingreso de su episodio", () => {
+    const { episodios } = crearSeed(HOY);
+    for (const episodio of episodios) {
+      const fechas = episodio.hitos
+        .map((h) => h.fecha)
+        .filter((f): f is string => f !== null);
+
+      for (const fecha of fechas) {
+        expect(fecha >= episodio.fechaIngreso).toBe(true);
+      }
+      // La cadena de hitos se declara en orden cronológico: si se mueve el
+      // ingreso hay que mover la cadena completa, no un hito suelto.
+      expect([...fechas].sort()).toEqual(fechas);
     }
   });
 });
