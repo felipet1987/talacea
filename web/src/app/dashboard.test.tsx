@@ -23,8 +23,20 @@ const sinFiltro = { searchParams: Promise.resolve({}) };
 
 let contador = 0;
 
+type EpisodioDelContrato = Awaited<ReturnType<typeof obtenerPacientes>>[number];
+
+/** Valor que muestra la tarjeta con esa etiqueta, y no cualquier número de la pantalla. */
+function valorDelKpi(etiqueta: string): string | null {
+  return screen.getByText(etiqueta).nextElementSibling?.textContent ?? null;
+}
+
 /** Episodio del contrato con lo justo para que el tablero lo pinte. */
-function ep(especialidad: string, diasEspera: number, riesgo: "rojo" | "ambar" | "verde") {
+function ep(
+  especialidad: string,
+  diasEspera: number,
+  riesgo: "rojo" | "ambar" | "verde",
+  cerrado = false,
+) {
   contador += 1;
   return {
     id: `epi-${contador}`,
@@ -42,9 +54,9 @@ function ep(especialidad: string, diasEspera: number, riesgo: "rojo" | "ambar" |
     diasEspera,
     diasSinMovimiento: 4,
     riesgo,
-    estadoRuta: "en_espera",
-    cerrado: false,
-  } as Awaited<ReturnType<typeof obtenerPacientes>>[number];
+    estadoRuta: cerrado ? "egresado" : "en_espera",
+    cerrado,
+  } satisfies EpisodioDelContrato;
 }
 
 describe("DashboardPage", () => {
@@ -68,8 +80,22 @@ describe("DashboardPage", () => {
 
     render(await DashboardPage(sinFiltro));
 
-    expect(screen.getByText("Espera crítica")).toBeInTheDocument();
     expect(screen.getByText(/más de 1 año esperando/i)).toBeInTheDocument();
+    // Dos de los tres superan los 365 días; el de 30 no.
+    expect(valorDelKpi("Espera crítica")).toBe("2");
+  });
+
+  it("no cuenta como espera crítica a los que ya egresaron", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([
+      ep("Urología", 2190, "verde", true),
+      ep("Neurocirugía", 400, "rojo"),
+    ]);
+
+    render(await DashboardPage(sinFiltro));
+
+    // El egresado acumula seis años desde su ingreso, pero dejó de esperar.
+    expect(valorDelKpi("Espera crítica")).toBe("1");
   });
 
   it("desagrega los que esperan en alta, media y baja prioridad", async () => {

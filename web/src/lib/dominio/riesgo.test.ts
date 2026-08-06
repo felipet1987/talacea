@@ -82,4 +82,55 @@ describe("clasificarRiesgo", () => {
     const episodio = episodioCon({ diasIngreso: 30, diasUltimoMovimiento: 3 });
     expect(clasificarRiesgo(episodio, HOY)).toBe("verde");
   });
+
+  it("un episodio egresado es verde por larga que sea la espera acumulada", () => {
+    const base = episodioCon({ diasIngreso: 2190, diasUltimoMovimiento: 2 });
+
+    // El mismo caso, sin el egreso, es rojo: lo que lo baja a verde es el
+    // cierre, no la aritmética de la espera.
+    expect(clasificarRiesgo(base, HOY)).toBe("rojo");
+    expect(
+      clasificarRiesgo(
+        {
+          ...base,
+          hitos: [
+            {
+              id: "h1",
+              episodioId: base.id,
+              tipo: "egreso",
+              fecha: "2026-08-01",
+              fuentes: ["HIS"],
+              inconsistente: false,
+              observacion: null,
+            },
+          ],
+        },
+        HOY,
+      ),
+    ).toBe("verde");
+  });
+
+  it("un egreso sin respaldo de ninguna fuente no baja el nivel", () => {
+    // Un egreso que nadie confirma es un vacío de trazabilidad, no un cierre.
+    const base = episodioCon({ diasIngreso: 2190, diasUltimoMovimiento: 2 });
+    expect(
+      clasificarRiesgo(
+        {
+          ...base,
+          hitos: [
+            {
+              id: "h1",
+              episodioId: base.id,
+              tipo: "egreso",
+              fecha: "2026-08-01",
+              fuentes: [],
+              inconsistente: false,
+              observacion: null,
+            },
+          ],
+        },
+        HOY,
+      ),
+    ).toBe("rojo");
+  });
 });

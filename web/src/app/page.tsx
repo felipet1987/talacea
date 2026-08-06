@@ -45,6 +45,13 @@ export default async function DashboardPage({
   const prioridad = resumenPorPrioridad(episodios);
   const filaActiva = porEspecialidad.find((e) => e.nombre === activa);
 
+  // Los egresados quedan fuera: siguen acumulando días desde su ingreso, pero
+  // ya no esperan. Contarlos haría que «Espera crítica» superara a «En espera»,
+  // que sí los excluye, en la misma fila de tarjetas.
+  const criticos = episodios.filter(
+    (e) => !e.cerrado && e.diasEspera > DIAS_ESPERA_CRITICA,
+  );
+
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -128,11 +135,9 @@ export default async function DashboardPage({
         />
         <KpiCard
           etiqueta="Espera crítica"
-          valor={episodios
-            .filter((e) => e.diasEspera > DIAS_ESPERA_CRITICA)
-            .length.toLocaleString("es-CL")}
+          valor={criticos.length.toLocaleString("es-CL")}
           detalle={`más de ${esperaLegible(DIAS_ESPERA_CRITICA)} esperando`}
-          alerta={episodios.some((e) => e.diasEspera > DIAS_ESPERA_CRITICA)}
+          alerta={criticos.length > 0}
         />
         <KpiCard
           etiqueta="Sin movimiento"

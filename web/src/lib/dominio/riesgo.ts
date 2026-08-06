@@ -1,3 +1,4 @@
+import { episodioCerrado } from "./episodio";
 import {
   DIAS_ESPERA_CRITICA,
   DIAS_SIN_MOVIMIENTO,
@@ -36,8 +37,13 @@ export function diasSinMovimiento(episodio: Episodio, hoy: Date): number {
  * El rojo manda sobre el ámbar. Un caso que lleva dos años esperando es crítico
  * aunque alguien le haya anotado algo ayer: el movimiento reciente no compensa
  * la espera acumulada, solo prueba que el caso no está olvidado.
+ *
+ * Un episodio egresado siempre es verde: ya fue atendido y dejó de esperar,
+ * aunque `diasEspera` siga creciendo. Pintarlo de rojo sería ruido que compite
+ * por la atención con los casos que sí siguen en la lista.
  */
 export function clasificarRiesgo(episodio: Episodio, hoy: Date): Riesgo {
+  if (episodioCerrado(episodio)) return "verde";
   if (diasEspera(episodio, hoy) > DIAS_ESPERA_CRITICA) return "rojo";
   if (diasSinMovimiento(episodio, hoy) > DIAS_SIN_MOVIMIENTO) return "ambar";
   return "verde";
