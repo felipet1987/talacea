@@ -47,9 +47,9 @@ SIGTE/RNLE que vienen después.
 |---|---|---|
 | Alcance | Migración total; Python desaparece | Un solo runtime |
 | Persistencia | Drizzle ORM + drizzle-kit | El SQL queda a la vista, que es el estilo del backend actual; tipos inferidos del esquema; sin paso de codegen |
-| Corridas en segundo plano | `after()` de `next/server` | Equivalente directo de `BackgroundTasks` |
+| Corridas en segundo plano | `after()` de `next/server`, solo donde el runtime lo sostiene (ver Despliegue) | Equivalente directo de `BackgroundTasks`, pero serverless no garantiza que sobreviva a la respuesta |
 | Seguimiento en vivo | SSE por polling de `evento_corrida` | Elimina el bus en memoria; replay e histórico pasan a ser el mismo código |
-| Despliegue | Node self-hosted (`next start` / Docker) | `after()` corre hasta terminar; el SDK conserva sus transcripts en disco |
+| Despliegue | Vercel, con las corridas de agente tras una bandera (`CORRIDAS_AGENTES`) | Decisión del humano, tomada el 2026-08-06 sobre la propuesta original de este diseño (Node self-hosted). Vercel es serverless y no cumple ninguna de las cuatro condiciones que el SDK impone —un solo proceso, disco persistente, poder lanzar un subproceso, `after()` que sobreviva a la respuesta—, así que las corridas quedan apagadas ahí por defecto. Siguen encendidas en un despliegue Node self-hosted (`next start` en un solo proceso), que es donde esas cuatro condiciones se cumplen; ver «Riesgos conocidos» y `src/lib/agentes/entorno.ts` |
 | Contrato HTTP | Idéntico al de FastAPI **donde FastAPI tiene contraparte** | Para las rutas que `web` ya consume, `contrato.test.ts` y `docs/openapi.json` son la red de seguridad del port. Para las corridas y para el Priorizador no hay tal red: ver Verificación |
 | Dominio del Priorizador | No entra en el esquema todavía; se migra en una fase propia | Mezclar un port verificable —hay referencia contra la que comparar— con un diseño de tablas nuevo —donde no la hay— en la misma fase mata la red de seguridad de ambos |
 | `DATOS_MOCK` | Sobrevive a la migración y cambia de significado | Hoy sirve lecturas del seed cuando no hay API alcanzable; después de la fase 3 servirá cuando no haya **base** alcanzable. Es la única forma de desplegar sin Postgres |
@@ -430,11 +430,25 @@ desde zod es trabajo posterior, no de esta migración.
 
 ## Riesgos conocidos
 
-- **Un solo proceso.** El SDK guarda los transcripts de sesión en disco, en un
-  directorio derivado del `cwd`. Con varios procesos, reanudar una corrida por
-  `session_id` falla de forma intermitente. `next start` debe correr sin
-  cluster. Es la misma restricción que el backend tiene hoy (un solo worker de
-  uvicorn), no una nueva.
+- **Serverless no sostiene las corridas, y el despliegue elegido es
+  serverless.** El SDK impone cuatro condiciones sobre el proceso que lo
+  hospeda —un solo proceso, disco persistente, poder lanzar un subproceso y
+  que `after()` sobreviva a la respuesta— y Vercel no cumple ninguna: cada
+  invocación es un proceso efímero, sin disco persistente entre invocaciones,
+  sin garantía de subprocesos y con `after()` acotado a la invocación. El
+  2026-08-06 el humano decidió desplegar a Vercel de todos modos, para todo lo
+  que no son corridas de agente. La conciliación es una bandera explícita,
+  `CORRIDAS_AGENTES` (`src/lib/agentes/entorno.ts`), apagada por omisión: en
+  Vercel queda sin definir y las corridas no se ofrecen; en un despliegue Node
+  self-hosted, que sí cumple las cuatro condiciones, se enciende a mano. No es
+  detección automática del entorno —no se mira `VERCEL` ni variables
+  similares— porque adivinar mal aquí significa corridas que fallan de forma
+  intermitente en vez de no ofrecerse.
+- **Un solo proceso, dentro del runtime self-hosted.** El SDK guarda los
+  transcripts de sesión en disco, en un directorio derivado del `cwd`. Con
+  varios procesos, reanudar una corrida por `session_id` falla de forma
+  intermitente. `next start` debe correr sin cluster. Es la misma restricción
+  que el backend tiene hoy (un solo worker de uvicorn), no una nueva.
 - **`next dev` y las corridas largas.** El hot reload puede cortar un `after()`
   en vuelo. El stream SSE sobrevive porque lee de la tabla, pero la corrida no.
   Las corridas de verificación van sobre `next start`, lo que obliga a una
@@ -458,7 +472,7 @@ desde zod es trabajo posterior, no de esta migración.
 - **El SDK lanza un subproceso.** El proceso de Next debe poder ejecutar el
   binario de Claude Code. Es relevante al empaquetar en Docker.
 - **`ANTHROPIC_API_KEY`** pasa al `.env` de `web/`, junto con `DATABASE_URL`,
-  `TEST_DATABASE_URL`, `CARPETA_FUENTES` y `CWD_AGENTES`.
+  `TEST_DATABASE_URL`, `CARPETA_FUENTES`, `CWD_AGENTES` y `CORRIDAS_AGENTES`.
 - **Esta versión de Next tiene cambios de API respecto de lo conocido**, según
   advierte `AGENTS.md`. Antes de escribir `after()`, route handlers o streaming
   hay que leer las guías correspondientes en `node_modules/next/dist/docs/`.
