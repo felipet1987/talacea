@@ -32,7 +32,7 @@ $PSQL -c "select rut, nombre, edad_rango, prevision, sexo, telefono, comuna, reg
             from paciente order by rut;"
 echo "== episodios"
 $PSQL -c "select p.rut as paciente_rut, e.clave_maestra, e.especialidad, e.establecimiento,
-                 e.fecha_ingreso, e.fecha_ultimo_movimiento, e.es_ges, e.plazo_ges_dias,
+                 e.fecha_ingreso, e.fecha_ultimo_movimiento,
                  e.estado_ruta, e.codigo_diagnostico, e.diagnostico, e.sospecha_diag,
                  e.motivo_resumen, e.prioridad, e.estado_revision, e.origen_dato,
                  e.usuario_creacion, e.fecha_creacion_registro, e.usuario_ultima_modificacion
