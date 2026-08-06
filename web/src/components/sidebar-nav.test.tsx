@@ -11,10 +11,6 @@ const RESUMEN: ResumenNavegacion = {
   pendientes: 8,
   porRiesgo: { rojo: 4, ambar: 3, verde: 1 },
   incidencias: 5,
-  masApremiante: {
-    especialidad: "Traumatología",
-    diasSinMovimiento: 42,
-  },
   interconsultasPendientes: 4,
   interconsultasUrgentes: 2,
 };

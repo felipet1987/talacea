@@ -323,11 +323,6 @@ export interface ResumenNavegacion {
   porRiesgo: Record<Riesgo, number>;
   /** Incidencias de ingesta que esperan mano humana. */
   incidencias: number;
-  /** El caso con menos margen, o `null` si no queda nada urgente. */
-  masApremiante: {
-    especialidad: string;
-    diasSinMovimiento: number;
-  } | null;
   /** Interconsultas del Priorizador que esperan decisión médica. */
   interconsultasPendientes: number;
   /** De esas, cuántas están en nivel rojo. */
@@ -348,10 +343,6 @@ export function obtenerResumenNavegacion(): ResumenNavegacion {
     verde: cola.filter((i) => i.riesgo === "verde").length,
   };
 
-  // La cola ya viene ordenada por riesgo y, a igual riesgo, por espera: el
-  // primero es el que menos margen tiene.
-  const primero = cola[0] ?? null;
-
   const pendientesIc = obtenerInterconsultas().filter(
     (i) => i.interconsulta.estado === "pendiente",
   );
@@ -362,12 +353,6 @@ export function obtenerResumenNavegacion(): ResumenNavegacion {
     pendientes: cola.length,
     porRiesgo,
     incidencias: incidencias.filter((i) => i.estado === "abierta").length,
-    masApremiante: primero
-      ? {
-          especialidad: primero.episodio.especialidad,
-          diasSinMovimiento: primero.diasSinMovimiento,
-        }
-      : null,
   };
 }
 
