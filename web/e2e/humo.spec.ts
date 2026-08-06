@@ -4,7 +4,7 @@ test("el dashboard muestra las métricas y el gráfico", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Estado de las listas" })).toBeVisible();
-  await expect(page.getByText("Fuera de plazo")).toBeVisible();
+  await expect(page.getByText("Espera crítica")).toBeVisible();
   await expect(
     page.getByRole("img", { name: /flujo acumulado/i }),
   ).toBeVisible();
@@ -88,11 +88,7 @@ test("la consola del recolector lista las fuentes y sus incidencias", async ({ p
   await expect(page.getByText(/Requiere revisión humana/)).toBeVisible();
 });
 
-test("reportes y reglas ya no son placeholders", async ({ page }) => {
-  await page.goto("/reportes");
-  await expect(page.getByText("Pendiente de diseño")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Reportes GES" })).toBeVisible();
-
+test("reglas ya no es un placeholder", async ({ page }) => {
   await page.goto("/reglas");
   await expect(page.getByText("Pendiente de diseño")).toHaveCount(0);
   await expect(

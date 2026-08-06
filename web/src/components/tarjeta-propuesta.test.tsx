@@ -31,7 +31,7 @@ const ITEM: ItemColaPendiente = {
     id: "prop-1",
     episodioId: "epi-1",
     agente: "contralor",
-    motivo: "GES en día 58 de 60 y sin hora agendada",
+    motivo: "58 días de espera y sin hora agendada",
     accionPropuesta: "Agendar en Hospital B",
     accionAprobada: null,
     estado: "pendiente",

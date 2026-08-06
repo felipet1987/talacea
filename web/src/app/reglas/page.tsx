@@ -1,7 +1,8 @@
 import { Semaforo } from "@/components/ui/semaforo";
 import { Tarjeta } from "@/components/ui/tarjeta";
+import { esperaLegible } from "@/lib/dominio/espera";
 import {
-  DIAS_GES_POR_VENCER,
+  DIAS_ESPERA_CRITICA,
   DIAS_SIN_MOVIMIENTO,
   UMBRAL_DESVIACION,
   type Riesgo,
@@ -25,10 +26,10 @@ const REGLAS_RIESGO: Array<{
 }> = [
   {
     nivel: "rojo",
-    titulo: "Plazo GES vencido o por vencer",
-    condicion: `El episodio es GES y ya pasó su plazo, o le quedan ${DIAS_GES_POR_VENCER} días o menos.`,
+    titulo: "Espera crítica",
+    condicion: `El episodio lleva más de ${esperaLegible(DIAS_ESPERA_CRITICA)} esperando.`,
     porque:
-      "El rojo del GES manda sobre cualquier otra señal: es la única condición con una garantía legal detrás.",
+      "Una espera de más de un año deja de ser una demora y pasa a ser una falla del sistema, aunque el caso siga registrándose.",
   },
   {
     nivel: "ambar",

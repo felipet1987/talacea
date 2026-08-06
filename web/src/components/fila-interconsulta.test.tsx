@@ -50,7 +50,7 @@ describe("FilaInterconsulta", () => {
   });
 
   it("habla de sospecha y no de prioridad: son ejes distintos", () => {
-    // «Prioridad» es de la lista de espera —GES por vencer, tiempo sin
+    // «Prioridad» es de la lista de espera —espera acumulada, tiempo sin
     // movimiento—; aquí el nivel mide cuán probable es la condición sospechada.
     render(<FilaInterconsulta item={ITEM} />);
     expect(screen.queryByText(/prioridad/i)).not.toBeInTheDocument();
