@@ -98,6 +98,42 @@ describe("DashboardPage", () => {
     expect(valorDelKpi("Espera crítica")).toBe("1");
   });
 
+  it("la tabla muestra los mismos casos que cuenta el subtítulo", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([
+      ep("Nefrología", 1500, "verde", true),
+      ep("Neurocirugía", 400, "rojo"),
+    ]);
+
+    render(await DashboardPage(sinFiltro));
+
+    // El egresado no está en la lista de espera: ni lo cuenta el subtítulo ni
+    // lo pinta la tabla. Contarlo en uno solo de los dos daba dos respuestas
+    // distintas a «cuántos casos hay».
+    expect(screen.getByText(/1 episodio en espera/)).toBeInTheDocument();
+    expect(screen.getAllByRole("row")).toHaveLength(2); // encabezado + un caso
+    expect(screen.queryByText("Egresado")).not.toBeInTheDocument();
+  });
+
+  it("el filtro de rango no alcanza a los egresados", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([
+      // Su contador cruzó los dos años después del alta: si el rango se
+      // aplicara sobre él, entraría al tablero por el mero paso del tiempo.
+      ep("Nefrología", 1500, "verde", true),
+      ep("Neurocirugía", 800, "rojo"),
+    ]);
+
+    render(
+      await DashboardPage({
+        searchParams: Promise.resolve({ rango: "sobre-2-anios" }),
+      }),
+    );
+
+    expect(screen.getByText(/1 episodio en espera/)).toBeInTheDocument();
+    expect(screen.queryByText("Egresado")).not.toBeInTheDocument();
+  });
+
   it("desagrega los que esperan en alta, media y baja prioridad", async () => {
     vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
     vi.mocked(obtenerPacientes).mockResolvedValue([

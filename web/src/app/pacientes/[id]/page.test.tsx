@@ -37,8 +37,16 @@ describe("PacientePage", () => {
     await pintar("pac-8");
 
     expect(screen.getByText("Egresado")).toBeInTheDocument();
-    expect(screen.getByText("140 días en total")).toBeInTheDocument();
-    expect(screen.queryByText(/días de espera/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/de espera/)).not.toBeInTheDocument();
+  });
+
+  it("no afirma que el egresado esperó lo que su contador lleva acumulado", async () => {
+    // epi-8 ingresó hace 1500 días y egresó hace 200: decir «4,1 años en
+    // total» sería falso, y la cifra empeora cada día que pasa tras el alta.
+    await pintar("pac-8");
+
+    expect(screen.getByText("4,1 años desde el ingreso")).toBeInTheDocument();
+    expect(screen.queryByText(/en total/)).not.toBeInTheDocument();
   });
 });
 

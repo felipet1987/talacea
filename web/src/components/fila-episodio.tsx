@@ -32,10 +32,16 @@ export function FilaEpisodio({
       <Celda>
         {item.cerrado ? (
           // Ya egresó: la espera terminó, así que no se enuncia en presente.
+          //
+          // El número se rotula por lo que mide —el tiempo transcurrido desde
+          // el ingreso— y no como la espera total del episodio: `diasEspera`
+          // sigue creciendo después del alta, así que quien esperó 300 días y
+          // egresó aparecería un año después con «1,2 años en total», que es
+          // falso y empeora cada día.
           <>
             <Chip tono="verde">Egresado</Chip>
             <span className="mt-1 block text-xs opacity-60">
-              {esperaLegible(item.diasEspera)} en total
+              {esperaLegible(item.diasEspera)} desde el ingreso
             </span>
           </>
         ) : (

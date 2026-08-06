@@ -53,9 +53,11 @@ export default async function PacientePage({
           <Chip>{episodio.especialidad}</Chip>
           <Chip>{episodio.establecimiento}</Chip>
           {cerrado ? (
+            // El contador no se detiene con el alta: se rotula por lo que mide
+            // y no como la espera final del episodio, que sería falsa.
             <>
               <Chip tono="verde">Egresado</Chip>
-              <Chip>{esperaLegible(diasEspera)} en total</Chip>
+              <Chip>{esperaLegible(diasEspera)} desde el ingreso</Chip>
             </>
           ) : (
             <Chip>{esperaLegible(diasEspera)} de espera</Chip>

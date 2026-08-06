@@ -55,8 +55,17 @@ describe("FilaEpisodio", () => {
   it("marca el episodio egresado en vez de exhibir la espera en presente", () => {
     pintar({ ...ITEM, cerrado: true });
     expect(screen.getByText("Egresado")).toBeInTheDocument();
-    expect(screen.getByText("140 días en total")).toBeInTheDocument();
+    expect(screen.getByText("140 días desde el ingreso")).toBeInTheDocument();
     expect(screen.queryByText("140 días")).not.toBeInTheDocument();
+  });
+
+  it("no afirma que el egresado esperó lo que su contador lleva acumulado", () => {
+    // El contador sigue corriendo tras el alta: quien esperó 300 días y egresó
+    // aparecería un año después con «1,2 años en total», que es falso. Lo que
+    // el número mide es el tiempo transcurrido desde el ingreso, y así se dice.
+    pintar({ ...ITEM, diasEspera: 1500, cerrado: true });
+    expect(screen.getByText("4,1 años desde el ingreso")).toBeInTheDocument();
+    expect(screen.queryByText(/en total/)).not.toBeInTheDocument();
   });
 
   it("no agrega ninguna celda extra cuando no se pasa una acción", () => {

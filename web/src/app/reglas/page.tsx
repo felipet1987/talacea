@@ -25,6 +25,14 @@ const REGLAS_RIESGO: Array<{
   porque: string;
 }> = [
   {
+    nivel: "verde",
+    titulo: "Episodio egresado",
+    condicion:
+      "El episodio tiene un hito de egreso respaldado por alguna fuente.",
+    porque:
+      "Es la regla de mayor precedencia: ya fue atendido y dejó de esperar, aunque el contador siga corriendo desde su ingreso. Pintarlo de rojo sería ruido que compite por la atención con los casos que sí siguen en la lista.",
+  },
+  {
     nivel: "rojo",
     titulo: "Espera crítica",
     condicion: `El episodio lleva más de ${esperaLegible(DIAS_ESPERA_CRITICA)} esperando.`,
@@ -66,7 +74,7 @@ export default function ReglasPage() {
       <Tarjeta titulo="Prioridad de un episodio en espera">
         <ul className="flex flex-col gap-4">
           {REGLAS_RIESGO.map((regla) => (
-            <li key={regla.nivel} className="flex gap-3">
+            <li key={regla.titulo} className="flex gap-3">
               <span className="mt-1 shrink-0">
                 <Semaforo riesgo={regla.nivel} />
               </span>
@@ -80,7 +88,10 @@ export default function ReglasPage() {
         </ul>
         <p className="mt-4 border-t border-borde pt-3 text-xs opacity-60">
           Las condiciones se evalúan en ese orden y la primera que se cumple define la
-          prioridad. Un episodio ya egresado sale de la lista y deja de clasificarse.
+          prioridad. Un episodio egresado se clasifica en verde por la primera regla y
+          deja de contarse como en espera: no aparece en el tablero ni en los conteos
+          por especialidad, pero sigue visible en la lista de pacientes, en el listado
+          por especialidad y en su propia ficha.
         </p>
       </Tarjeta>
 

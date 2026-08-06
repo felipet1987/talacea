@@ -40,17 +40,20 @@ export default async function DashboardPage({
   const deLaEspecialidad = activa
     ? todos.filter((e) => e.especialidad === activa)
     : todos;
-  const episodios = filtrarPorRango(deLaEspecialidad, rango);
+
+  // Una sola política para todo el tablero: es la foto de la lista de espera, y
+  // un episodio egresado ya no está en ella. Con la tabla incluyéndolos y el
+  // subtítulo excluyéndolos, la pantalla daba dos respuestas a «cuántos casos
+  // hay». El filtro de rango también se aplica solo sobre los que esperan: el
+  // `diasEspera` de un cerrado sigue creciendo tras el alta, así que si no
+  // entraría y saldría de «Más de 2 años» por el mero paso del tiempo.
+  const enEspera = deLaEspecialidad.filter((e) => !e.cerrado);
+  const episodios = filtrarPorRango(enEspera, rango);
 
   const prioridad = resumenPorPrioridad(episodios);
   const filaActiva = porEspecialidad.find((e) => e.nombre === activa);
 
-  // Los egresados quedan fuera: siguen acumulando días desde su ingreso, pero
-  // ya no esperan. Contarlos haría que «Espera crítica» superara a «En espera»,
-  // que sí los excluye, en la misma fila de tarjetas.
-  const criticos = episodios.filter(
-    (e) => !e.cerrado && e.diasEspera > DIAS_ESPERA_CRITICA,
-  );
+  const criticos = episodios.filter((e) => e.diasEspera > DIAS_ESPERA_CRITICA);
 
   return (
     <div className="flex flex-col gap-5">
