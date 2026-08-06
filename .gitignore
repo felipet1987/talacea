@@ -1,0 +1,33 @@
+# Sistema
+.DS_Store
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+
+# Dependencias y artefactos de build
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.next/
+build/
+out/
+coverage/
+
+# Caches de herramientas
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.tsbuildinfo
+
+# Artefactos de pruebas
+test-results/
+playwright-report/
+blob-report/
+
+# Plataformas y harness de agentes
+.vercel
+.claude/
+.superpowers/

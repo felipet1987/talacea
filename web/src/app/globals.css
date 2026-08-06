@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tinta: #22212b;
+  --color-papel: #f0eee9;
+  --color-superficie: #faf9f6;
+  --color-borde: #cbc7be;
+  --color-rojo: #c0392b;
+  --color-ambar: #d68910;
+  --color-verde: #2e8b57;
+  --color-agente: #6b5fc7;
+  --color-agente-fondo: #f2f0fb;
+}
+
+body {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+}

@@ -1,0 +1,199 @@
+import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import DashboardPage from "./page";
+
+vi.mock("@/lib/api/cliente", () => ({
+  obtenerMetricas: vi.fn(),
+  obtenerPacientes: vi.fn(),
+}));
+
+const { obtenerMetricas, obtenerPacientes } = await import("@/lib/api/cliente");
+
+afterEach(() => vi.clearAllMocks());
+
+const METRICAS = {
+  enEspera: 500,
+  fueraDePlazo: 0,
+  sinMovimiento: 17,
+  trazabilidadOk: 26,
+  propuestasPendientes: 3,
+};
+
+/** El tablero es un componente de servidor: recibe los `searchParams` como promesa. */
+const sinFiltro = { searchParams: Promise.resolve({}) };
+
+let contador = 0;
+
+/** Episodio del contrato con lo justo para que el tablero lo pinte. */
+function ep(especialidad: string, diasEspera: number, riesgo: "rojo" | "ambar" | "verde") {
+  contador += 1;
+  return {
+    id: `epi-${contador}`,
+    paciente: {
+      id: `pac-${contador}`,
+      nombre: `Paciente ${contador}`,
+      rut: "123456785",
+      edadRango: "60-69",
+      prevision: "FONASA B",
+    },
+    especialidad,
+    establecimiento: "Hospital Regional",
+    fechaIngreso: "2020-01-01",
+    fechaUltimoMovimiento: "2026-08-01",
+    esGes: false,
+    plazoGesDias: null,
+    diasEspera,
+    diasSinMovimiento: 4,
+    riesgo,
+    ges: { aplica: false, diaActual: null, plazo: null, vencido: false },
+    estadoRuta: "en_espera",
+    cerrado: false,
+  } as Awaited<ReturnType<typeof obtenerPacientes>>[number];
+}
+
+describe("DashboardPage", () => {
+  it("muestra las métricas del contrato", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([]);
+
+    render(await DashboardPage(sinFiltro));
+
+    expect(screen.getByText("26%")).toBeInTheDocument();
+    expect(screen.getByText("17")).toBeInTheDocument();
+  });
+
+  it("desagrega los que esperan en alta, media y baja prioridad", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([
+      ep("Urología", 2190, "ambar"),
+      ep("Urología", 40, "verde"),
+      ep("Neurocirugía", 96, "rojo"),
+    ]);
+
+    render(await DashboardPage(sinFiltro));
+
+    expect(screen.getByText("3")).toBeInTheDocument();
+    expect(
+      screen.getByText(/1 de prioridad alta · 1 media · 1 baja/),
+    ).toBeInTheDocument();
+  });
+
+  it("ofrece filtrar por especialidad, con su espera más larga a la vista", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([
+      ep("Urología", 2190, "ambar"),
+      ep("Neurocirugía", 96, "rojo"),
+    ]);
+
+    render(await DashboardPage(sinFiltro));
+
+    const urologia = screen.getByRole("link", { name: /urología/i });
+    expect(urologia).toHaveAttribute("href", "/?especialidad=Urolog%C3%ADa");
+    // La disparidad es el punto: seis años frente a noventa y seis días.
+    expect(urologia).toHaveTextContent("6 años");
+    expect(screen.getByRole("link", { name: /neurocirugía/i })).toHaveTextContent(
+      "96 días",
+    );
+  });
+
+  it("al filtrar, el desglose cuenta solo esa especialidad", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([
+      ep("Urología", 2190, "ambar"),
+      ep("Urología", 40, "verde"),
+      ep("Neurocirugía", 96, "rojo"),
+    ]);
+
+    render(
+      await DashboardPage({ searchParams: Promise.resolve({ especialidad: "Urología" }) }),
+    );
+
+    expect(screen.getByText(/0 de prioridad alta · 1 media · 1 baja/)).toBeInTheDocument();
+    expect(screen.getByText(/el más antiguo lleva 6 años/)).toBeInTheDocument();
+  });
+
+  it("el flujo mensual queda pendiente de diseño, no como gráfico vacío", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([]);
+
+    render(await DashboardPage(sinFiltro));
+
+    expect(screen.getByText(/pendiente de diseño/i)).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /ingresos y egresos/i })).not.toBeInTheDocument();
+  });
+
+  it("ofrece filtrar por rango de espera", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([ep("Urología", 2190, "ambar")]);
+
+    render(await DashboardPage(sinFiltro));
+
+    expect(screen.getByRole("link", { name: "Más de 5 años" })).toHaveAttribute(
+      "href",
+      "/?rango=sobre-5-anios",
+    );
+  });
+
+  it("el rango acota el desglose sin cambiar los chips de especialidad", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([
+      ep("Urología", 2190, "ambar"),
+      ep("Neurocirugía", 96, "rojo"),
+    ]);
+
+    render(
+      await DashboardPage({
+        searchParams: Promise.resolve({ rango: "sobre-1-anio" }),
+      }),
+    );
+
+    expect(screen.getByText(/0 de prioridad alta · 1 media · 0 baja/)).toBeInTheDocument();
+    // Los chips siguen mostrando las dos especialidades: el filtro acota la
+    // lista, no el catálogo de filtros.
+    expect(screen.getByRole("link", { name: /neurocirugía/i })).toBeInTheDocument();
+  });
+
+  it("el subtítulo nombra los dos filtros activos", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([ep("Urología", 2190, "ambar")]);
+
+    render(
+      await DashboardPage({
+        searchParams: Promise.resolve({
+          especialidad: "Urología",
+          rango: "sobre-2-anios",
+        }),
+      }),
+    );
+
+    expect(screen.getByText(/Urología · Más de 2 años/)).toBeInTheDocument();
+  });
+
+  it("un rango desconocido se comporta como «cualquier espera»", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([ep("Urología", 10, "verde")]);
+
+    render(
+      await DashboardPage({ searchParams: Promise.resolve({ rango: "inventado" }) }),
+    );
+
+    expect(screen.getByText(/0 de prioridad alta · 0 media · 1 baja/)).toBeInTheDocument();
+  });
+
+  it("si los filtros no dejan episodios lo dice, en vez de una tabla vacía", async () => {
+    vi.mocked(obtenerMetricas).mockResolvedValue(METRICAS);
+    vi.mocked(obtenerPacientes).mockResolvedValue([ep("Urología", 10, "verde")]);
+
+    render(
+      await DashboardPage({
+        searchParams: Promise.resolve({ rango: "sobre-5-anios" }),
+      }),
+    );
+
+    expect(screen.getByText(/ningún episodio cumple/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /quitar los filtros/i })).toHaveAttribute(
+      "href",
+      "/",
+    );
+  });
+});

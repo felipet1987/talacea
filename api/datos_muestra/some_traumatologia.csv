@@ -1,0 +1,5 @@
+rut,nombre,edad,prevision,especialidad,establecimiento,fecha_ingreso,ges,plazo_ges_dias,ultimo_movimiento
+12.345.678-5,Rosa Millaray Coñuepan,68,FONASA B,Traumatologia,Hospital Regional,2025-09-15,si,60,2026-01-10
+20.347.878-K,Ignacio Ferrada Soto,54,FONASA C,Traumatologia,Hospital Regional,2025-11-02,no,,2026-07-28
+9.876.543-2,Marta Pizarro Leiva,73,FONASA A,Traumatologia,Hospital Regional,2024-12-20,si,60,2025-02-14
+11.111.111-9,Registro Ilegible,,FONASA B,Traumatologia,Hospital Regional,ilegible,no,,2026-03-01

@@ -1,0 +1,67 @@
+==========================================================================
+PRUEBA DE VIABILIDAD DEL RELOJ CLINICO - AÑO 2025
+==========================================================================
+
+UNIVERSO
+  Episodios de espera observables en 2025 : 151,304
+  Pacientes unicos                        : 86,031
+  Personas-dia de espera observadas       : 22,137,095
+  Mediana de dias observados por episodio : 113
+  Mediana de espera total (dias)          : 324
+
+EVENTOS ADVERSOS DURANTE LA ESPERA
+  Evento                                     episodios   % univ.
+  Urgencia (cualquier triage)                   20,244    13.38%
+  Urgencia triage C1-C2 (grave)                  8,673     5.73%
+  Urgencia que termina en hospitalizacion        6,623     4.38%
+  Hospitalizacion (egreso CMBD)                 11,388     7.53%
+  Defuncion                                        457     0.30%
+  --------------------------------------------------------------
+  AL MENOS UN EVENTO (urg/hosp/def)             24,523    16.21%
+  AL MENOS UN EVENTO GRAVE                      15,860    10.48%
+
+  Tasa de eventos graves por 100 personas-año de espera: 26.2
+
+GRADIENTE POR TIEMPO DE ESPERA TOTAL
+                   episodios  grave  % grave  x100 pers-año
+espera_total_dias                                          
+0-30 d                 26964   1873     6.95         147.56
+31-90 d                21116   2411    11.42          84.86
+91-180 d               11309   1828    16.16          58.74
+181-365 d              20433   2443    11.96          28.66
+1-2 años               38881   4067    10.46          16.13
+2+ años                32601   3238     9.93          16.48
+
+TOP 15 ESPECIALIDADES POR TASA DE EVENTO GRAVE (min 500 episodios)
+                                        episodios  grave  % grave
+ESPECIALIDAD GRUPO                                               
+Alivio al dolor y cuidados paliativos        1235    278    22.51
+Cirugía Tórax                                 659    143    21.70
+Obstetricia                                  3467    667    19.24
+Nefrología                                   4008    770    19.21
+Cirugía Digestivo Alto                       2051    363    17.70
+Cirugía Vascular                             1628    271    16.65
+Hematología                                  1615    264    16.35
+Urología                                     7764   1129    14.54
+Fisiatría                                     591     84    14.21
+Traumatología                               15800   2181    13.80
+Neurocirugía                                 7885   1038    13.16
+Cardiología                                  6560    849    12.94
+Cirugía General                             10716   1327    12.38
+Coloproctología                              2645    325    12.29
+Cirugía Cabeza, Cuello y Maxilo Facial       1574    187    11.88
+
+POR TRAMO DE EDAD
+       episodios  grave  % grave
+Edad                            
+0-14         844     12     1.42
+15-29      13232   1237     9.35
+30-44      24982   2375     9.51
+45-59      31425   2997     9.54
+60-74      49987   5594    11.19
+75+        30834   3645    11.82
+
+CRUCE CON EL RELOJ CONDUCTUAL: ¿el que se deteriora, falta mas o menos?
+estado3              AT    NSP  % NSP
+Sin evento grave  93602  16482  14.97
+Con evento grave  11041   1715  13.44

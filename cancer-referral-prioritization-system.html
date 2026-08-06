@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priorización de Interconsultas — Sospecha de Cáncer</title>
+<style>
+  :root{
+    /* Paleta institucional */
+    --azul-oscuro:#003865;
+    --azul:#00539B;
+    --azul-medio:#0071BC;
+    --celeste:#00A0DF;
+    --celeste-claro:#E6F2FA;
+    --fondo:#F2F5F8;
+    --blanco:#FFFFFF;
+    --borde:#D8E0E8;
+    --borde-fuerte:#B9C6D3;
+    --texto:#1F2A36;
+    --texto-suave:#5A6B7B;
+    /* Semánticos de riesgo */
+    --rojo:#C8102E;
+    --rojo-osc:#9E0C24;
+    --ambar:#E8A33D;
+    --ambar-osc:#B26A00;
+    --verde:#007A53;
+    --verde-osc:#005C3E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;background:var(--fondo);color:var(--texto);
+    font-family:"Segoe UI",Roboto,ui-sans-serif,system-ui,Helvetica,Arial,sans-serif;
+    line-height:1.5;font-size:16px;
+  }
+  .wrap{max-width:80rem;margin:0 auto;padding:0 2rem 3rem;}
+
+  /* Banda institucional */
+  .banda{background:var(--azul-oscuro);color:#fff;}
+  .banda-in{max-width:80rem;margin:0 auto;padding:.6rem 2rem;display:flex;align-items:center;
+            justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+  .banda-org{display:flex;align-items:center;gap:.75rem;}
+  .banda-marca{font-weight:700;letter-spacing:.02em;font-size:.95rem;}
+  .banda-sub{font-size:.8rem;color:#B9D4E8;}
+  .chip-proto{background:#fff;color:var(--azul-oscuro);font-size:.7rem;font-weight:700;
+              letter-spacing:.06em;padding:.25rem .6rem;border-radius:999px;text-transform:uppercase;}
+  .escudo{width:28px;height:28px;flex-shrink:0;}
+
+  /* Encabezado */
+  .encabezado{padding:2.25rem 0 1.75rem;border-bottom:3px solid var(--celeste);margin-bottom:2rem;}
+  h1{font-size:2.25rem;line-height:1.15;font-weight:700;color:var(--azul-oscuro);margin:0 0 .5rem;}
+  .bajada{color:var(--texto-suave);font-size:1.05rem;margin:0;max-width:60rem;}
+
+  h2{font-size:1.35rem;font-weight:700;color:var(--azul-oscuro);margin:0;}
+  h3{font-size:1.05rem;font-weight:700;color:var(--azul-oscuro);margin:0 0 1rem;
+     display:flex;align-items:center;gap:.5rem;}
+
+  .tarjeta{background:var(--blanco);border:1px solid var(--borde);border-radius:.5rem;padding:1.5rem;
+           box-shadow:0 1px 2px rgba(0,56,101,.06);}
+  .suave{color:var(--texto-suave);}
+  .xs{font-size:.75rem;} .sm{font-size:.875rem;} .lg{font-size:1.125rem;}
+  .mono{font-family:ui-monospace,Consolas,"Courier New",monospace;}
+  .bold{font-weight:700;} .semi{font-weight:600;}
+  .etq{color:var(--texto-suave);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;
+       margin-bottom:.25rem;font-weight:600;}
+
+  /* Alerta de desviación */
+  .alerta{margin-bottom:1.75rem;padding:1rem 1.25rem;background:#FDF4E3;
+          border:1px solid var(--ambar);border-left:5px solid var(--ambar-osc);
+          border-radius:.4rem;display:flex;gap:.85rem;}
+  .alerta .icono{color:var(--ambar-osc);flex-shrink:0;margin-top:.15rem;}
+  .alerta p{margin:0;}
+  .alerta .t{color:var(--ambar-osc);font-weight:700;}
+  .alerta .d{color:#6B4A12;font-size:.9rem;}
+
+  /* Grilla */
+  .grilla{display:grid;grid-template-columns:1fr;gap:1.75rem;margin-bottom:1.75rem;}
+  @media(min-width:1024px){
+    .grilla{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .cola{grid-column:span 2/span 2;}
+  }
+  .cola-enc{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:1rem;}
+  .lateral{display:flex;flex-direction:column;gap:1.25rem;}
+  .contador{background:var(--celeste-claro);color:var(--azul);font-weight:600;font-size:.85rem;
+            padding:.25rem .7rem;border-radius:999px;border:1px solid #BFDFF2;}
+
+  /* Tarjeta de interconsulta */
+  .ic{background:var(--blanco);border:1px solid var(--borde);border-left:5px solid var(--borde-fuerte);
+      border-radius:.5rem;padding:1.15rem 1.25rem;cursor:pointer;margin-bottom:1rem;
+      transition:border-color .15s,box-shadow .15s,background .15s;
+      box-shadow:0 1px 2px rgba(0,56,101,.05);}
+  .ic:hover{box-shadow:0 2px 8px rgba(0,56,101,.12);}
+  .ic.alto{border-left-color:var(--rojo);}
+  .ic.medio{border-left-color:var(--ambar);}
+  .ic.bajo{border-left-color:var(--verde);}
+  .ic.sel{background:var(--celeste-claro);border-color:var(--azul);box-shadow:0 0 0 2px rgba(0,83,155,.25);}
+  .fila{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem;gap:1rem;}
+  .idlinea{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;}
+  .folio{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;font-weight:700;color:var(--azul);
+         background:var(--celeste-claro);padding:.15rem .5rem;border-radius:.25rem;}
+  .distintivo{padding:.25rem .6rem;font-size:.75rem;border-radius:.25rem;font-weight:700;
+              white-space:nowrap;border:1px solid transparent;}
+  .d-pend{background:#FDF4E3;color:var(--ambar-osc);border-color:#F0D9A8;}
+  .d-acep{background:#E4F3EE;color:var(--verde-osc);border-color:#B4DCCD;}
+  .d-rech{background:#FBEAED;color:var(--rojo-osc);border-color:#F0C2CA;}
+  .d-esc {background:#FDF4E3;color:var(--ambar-osc);border-color:#F0D9A8;}
+  .motivo{color:var(--texto);font-size:.92rem;margin:0 0 .85rem;}
+  .predfila{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+  .grande{font-size:1.9rem;font-weight:700;line-height:1;}
+  .linea-base{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;}
+  .barra-cont{width:9rem;flex-shrink:0;}
+  .barra{width:100%;background:#E3E9EF;border-radius:999px;height:.55rem;overflow:hidden;}
+  .relleno{height:100%;transition:width .25s;}
+  .r-alto{color:var(--rojo);} .r-medio{color:var(--ambar-osc);} .r-bajo{color:var(--verde);}
+  .f-alto{background:var(--rojo);} .f-medio{background:var(--ambar);} .f-bajo{background:var(--verde);}
+
+  /* Métricas */
+  .pila{display:flex;flex-direction:column;gap:1rem;}
+  .pila-s{display:flex;flex-direction:column;gap:.6rem;}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .entre{display:flex;justify-content:space-between;align-items:center;}
+  .separador{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--borde);}
+  .cifra{font-size:1.6rem;font-weight:700;color:var(--azul-oscuro);line-height:1;}
+  .cifra-m{font-size:1.25rem;font-weight:700;line-height:1;}
+
+  /* Panel de revisión */
+  .cockpit{background:var(--blanco);border:1px solid var(--borde);border-top:5px solid var(--azul);
+           border-radius:.5rem;padding:2rem;margin-bottom:1.75rem;box-shadow:0 2px 10px rgba(0,56,101,.10);}
+  .pila6{display:flex;flex-direction:column;gap:1.75rem;}
+  .dos-md{display:grid;grid-template-columns:1fr;gap:1.5rem;}
+  @media(min-width:768px){.dos-md{grid-template-columns:1fr 1fr;}}
+  .panel{background:#F7FAFC;border:1px solid var(--borde);padding:1.15rem;border-radius:.4rem;}
+  .seccion{border-top:1px solid var(--borde);padding-top:1.5rem;}
+  .enorme{font-size:2.9rem;font-weight:700;margin-bottom:.4rem;line-height:1;}
+  .shap-fila{display:flex;justify-content:space-between;align-items:center;gap:.75rem;}
+  .shap-barra{width:5.5rem;height:.55rem;background:#E3E9EF;border-radius:999px;overflow:hidden;}
+  .shap-val{font-size:.8rem;color:var(--texto-suave);width:3rem;text-align:right;font-variant-numeric:tabular-nums;}
+  .pos{background:var(--rojo);} .neg{background:var(--azul-medio);}
+  .leyenda{margin-top:.85rem;padding-top:.7rem;border-top:1px dashed var(--borde);
+           font-size:.75rem;color:var(--texto-suave);display:flex;gap:1rem;flex-wrap:wrap;}
+  .punto{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:baseline;}
+
+  textarea{width:100%;background:var(--blanco);border:1px solid var(--borde-fuerte);border-radius:.3rem;
+           padding:.75rem;color:var(--texto);font-size:.9rem;font-family:inherit;resize:vertical;}
+  textarea::placeholder{color:#9AA9B7;}
+  textarea:focus{border-color:var(--azul);outline:2px solid rgba(0,83,155,.25);outline-offset:1px;}
+  label{color:var(--texto-suave);font-size:.875rem;margin-bottom:.4rem;display:block;font-weight:600;}
+  .botonera{display:flex;gap:1rem;flex-wrap:wrap;}
+  button{flex:1 1 14rem;color:#fff;font-weight:700;padding:.8rem 1rem;border:none;border-radius:.3rem;
+         cursor:pointer;font-size:.95rem;font-family:inherit;transition:background .15s;
+         display:flex;align-items:center;justify-content:center;gap:.5rem;}
+  button:focus-visible{outline:3px solid var(--celeste);outline-offset:2px;}
+  .b-acep{background:var(--verde);} .b-acep:hover{background:var(--verde-osc);}
+  .b-rech{background:var(--rojo);} .b-rech:hover{background:var(--rojo-osc);}
+  .b-esc {background:var(--ambar-osc);} .b-esc:hover{background:#8C5300;}
+
+  /* Auditoría */
+  .auditoria{display:flex;flex-direction:column;gap:.6rem;max-height:18rem;overflow-y:auto;padding-right:.5rem;}
+  .audit-item{border-left:3px solid var(--celeste);background:#F7FAFC;padding:.6rem .9rem;
+              font-size:.875rem;border-radius:0 .3rem .3rem 0;}
+
+  .nota{margin-top:1.5rem;padding:.9rem 1.1rem;background:var(--celeste-claro);border:1px solid #BFDFF2;
+        border-radius:.4rem;font-size:.85rem;color:var(--azul-oscuro);}
+  footer{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--borde);
+         text-align:center;color:var(--texto-suave);font-size:.85rem;}
+  footer p{margin:0 0 .4rem;}
+  svg{flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<div class="banda">
+  <div class="banda-in">
+    <div class="banda-org">
+      <svg class="escudo" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/>
+        <path d="M12 8v7M8.5 11.5h7"/>
+      </svg>
+      <div>
+        <div class="banda-marca">Ministerio de Salud</div>
+        <div class="banda-sub">Gestión de Red · Subsistema de Priorización Clínica</div>
+      </div>
+    </div>
+    <span class="chip-proto">Prototipo · Datos simulados</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="encabezado">
+    <h1>Priorización de Interconsultas: Sospecha de Cáncer</h1>
+    <p class="bajada">Sistema supervisado por médico contralor, con trazabilidad completa de decisiones y aprendizaje iterativo a partir de la retroalimentación clínica.</p>
+  </div>
+
+  <div id="alerta-desviacion"></div>
+
+  <div class="grilla">
+    <div class="cola">
+      <div class="cola-enc">
+        <h2>Cola de Interconsultas</h2>
+        <span class="contador" id="contador-pendientes"></span>
+      </div>
+      <div id="lista-cola"></div>
+    </div>
+
+    <div class="lateral">
+      <div class="tarjeta">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--azul-medio)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          Rendimiento del Modelo
+        </h3>
+        <div class="pila">
+          <div>
+            <div class="etq">AUC-ROC</div>
+            <div class="cifra" id="m-auc"></div>
+          </div>
+          <div class="dos">
+            <div>
+              <div class="etq">Sensibilidad</div>
+              <div class="cifra-m" style="color:var(--verde)" id="m-sens"></div>
+            </div>
+            <div>
+              <div class="etq">Especificidad</div>
+              <div class="cifra-m" style="color:var(--azul-medio)" id="m-spec"></div>
+            </div>
+          </div>
+          <div>
+            <div class="etq">Casos Revisados</div>
+            <div class="cifra-m" style="color:var(--azul-oscuro)" id="m-total"></div>
+          </div>
+          <div>
+            <div class="etq">Tasa de Rechazo Médico</div>
+            <div class="cifra-m" id="m-rechazo"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--celeste)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Aprendizaje Iterativo
+        </h3>
+        <div class="pila-s">
+          <div class="entre"><span class="suave sm">Aceptadas</span><span class="semi" style="color:var(--verde)" id="f-acep"></span></div>
+          <div class="entre"><span class="suave sm">Rechazadas</span><span class="semi" style="color:var(--rojo)" id="f-rech"></span></div>
+          <div class="entre"><span class="suave sm">Escaladas</span><span class="semi" style="color:var(--ambar-osc)" id="f-esc"></span></div>
+          <div class="separador">
+            <div class="etq">Próximo Reentrenamiento</div>
+            <div class="semi" style="color:var(--azul-oscuro)" id="m-proximo"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta" style="padding:1.1rem 1.25rem">
+        <div class="etq">Último Reentrenamiento</div>
+        <div class="semi sm" style="color:var(--azul-oscuro)" id="m-ultimo"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cockpit"></div>
+
+  <div class="tarjeta">
+    <h3>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--azul-medio)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Registro de Auditoría (conforme ALCOA+)
+    </h3>
+    <div class="auditoria" id="lista-auditoria"></div>
+  </div>
+
+  <div class="nota">
+    <strong>Uso responsable:</strong> el puntaje del modelo es una ayuda a la priorización y no reemplaza el juicio clínico.
+    Toda interconsulta requiere revisión y decisión de un médico contralor antes de generar una acción sobre el paciente.
+  </div>
+
+  <footer>
+    <p>Priorización basada en evidencia: <cite>NHS 2WW (BMJ Open 2022, n=371.799)</cite> + <cite>Doctor-in-the-Loop (febrero 2025)</cite></p>
+    <p>Aprendizaje supervisado con retroalimentación clínica: <cite>Monitoring strategies for clinical ML (ScienceDirect, 2025)</cite></p>
+  </footer>
+</div>
+
+<script>
+// ---------- Estado ----------
+let interconsultas = [
+  {
+    id:'REF001', paciente:'J.M., 58 años',
+    motivo_consulta:'Hematuria persistente, 6 semanas',
+    comorbilidades:'Hipertensión arterial, diabetes mellitus tipo 2',
+    laboratorio:{hemoglobina:9.8, leucocitos:7.2, creatinina:1.8},
+    prediccion:{prob_cancer:0.72, urgencia:'Urgente', diagnosticos:[
+      ['Cáncer de vejiga',0.65],['Cáncer renal',0.18],['Infección del tracto urinario',0.17]]},
+    shap:{'Hematuria':0.35,'Edad 58 años':0.18,'Hemoglobina baja':0.15,'Creatinina':0.04},
+    estado:'pendiente', decision_medica:null,
+    fecha_ingreso:'01-08-2026 09:15', medico_id:null,
+    fecha_revision:null, justificacion:null,
+  },
+  {
+    id:'REF002', paciente:'M.G., 42 años',
+    motivo_consulta:'Tos seca persistente, 4 semanas, no fumador',
+    comorbilidades:'Ninguna',
+    laboratorio:{hemoglobina:13.2, leucocitos:6.8, creatinina:0.9},
+    prediccion:{prob_cancer:0.38, urgencia:'Semi-urgente', diagnosticos:[
+      ['Tos post-viral',0.42],['Asma',0.35],['Cáncer de pulmón',0.18],['Reflujo gastroesofágico',0.05]]},
+    shap:{'Tos persistente':0.22,'Edad 42 años':-0.08,'No fumador':-0.12,'Laboratorio normal':-0.15},
+    estado:'pendiente', decision_medica:null,
+    fecha_ingreso:'01-08-2026 09:32', medico_id:null,
+    fecha_revision:null, justificacion:null,
+  },
+  {
+    id:'REF003', paciente:'R.V., 71 años',
+    motivo_consulta:'Baja de peso 8 kg en 3 meses, astenia',
+    comorbilidades:'EPOC, ex fumador',
+    laboratorio:{hemoglobina:10.1, leucocitos:8.9, creatinina:1.2},
+    prediccion:{prob_cancer:0.68, urgencia:'Urgente', diagnosticos:[
+      ['Cáncer de pulmón',0.58],['Cáncer de páncreas',0.16],['Cáncer gástrico',0.12],['Síndrome de baja de peso',0.14]]},
+    shap:{'Baja de peso':0.32,'Edad 71 años':0.28,'Antecedente tabáquico':0.18,'Hemoglobina baja':0.12},
+    estado:'pendiente', decision_medica:null,
+    fecha_ingreso:'01-08-2026 10:01', medico_id:null,
+    fecha_revision:null, justificacion:null,
+  },
+];
+
+let seleccionada = null;
+
+const metricas = {
+  auc_roc:0.782, sensibilidad:0.85, especificidad:0.71,
+  total_revisados:127, tasa_rechazo:0.18,
+  ultimo_reentrenamiento:'28-07-2026', proximo_reentrenamiento:'28-08-2026',
+};
+
+let auditoria = [
+  {fecha:'01-08-2026 09:15', accion:'Interconsulta REF001 ingresada',
+   usuario:'Dr. López (Medicina General)', detalle:'Caso de hematuria derivado desde atención primaria'},
+];
+
+let retroalimentacion = {aceptadas:95, rechazadas:18, escaladas:14, total:127};
+
+const UMBRAL_DESVIACION = 0.20;
+
+// ---------- Utilidades ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Formato numérico es-CL: coma decimal
+const num = (v, d) => v.toFixed(d).replace('.', ',');
+const pct = (v, d) => num(v * 100, d) + '%';
+
+const nivel      = p => p > 0.6 ? 'alto' : p > 0.4 ? 'medio' : 'bajo';
+const claseRiesgo  = p => 'r-' + nivel(p);
+const claseRelleno = p => 'f-' + nivel(p);
+const tasaRechazo = () => retroalimentacion.rechazadas / retroalimentacion.total;
+
+const ETIQUETA = {aceptar:'Aceptada', rechazar:'Rechazada', escalar:'Escalada'};
+const DISTINTIVO = {aceptar:'d-acep', rechazar:'d-rech', escalar:'d-esc'};
+const COLOR_DEC = {aceptar:'var(--verde)', rechazar:'var(--rojo)', escalar:'var(--ambar-osc)'};
+const VERBO = {aceptar:'aceptó', rechazar:'rechazó', escalar:'escaló'};
+
+const ahora = () => new Date().toLocaleString('es-CL', {
+  day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false
+});
+
+// ---------- Decisión del médico contralor ----------
+function registrarDecision(id, decision, justificacion) {
+  justificacion = justificacion || '';
+  const marca = ahora();
+
+  interconsultas = interconsultas.map(ic => {
+    if (ic.id !== id) return ic;
+    auditoria = auditoria.concat({
+      fecha: marca,
+      accion: `Interconsulta ${id} revisada: ${ETIQUETA[decision].toUpperCase()}`,
+      usuario: 'Dr. Contralor (Oncología)',
+      detalle: justificacion || `El médico contralor ${VERBO[decision]} la recomendación del modelo`,
+    });
+    return Object.assign({}, ic, {
+      estado:'revisada',
+      decision_medica: decision,
+      fecha_revision: marca,
+      justificacion: justificacion || null,
+    });
+  });
+
+  if (decision === 'aceptar')      retroalimentacion.aceptadas++;
+  else if (decision === 'rechazar') retroalimentacion.rechazadas++;
+  else if (decision === 'escalar')  retroalimentacion.escaladas++;
+  retroalimentacion.total++;
+
+  seleccionada = null;
+  pintar();
+}
+
+// ---------- Render ----------
+function pintarCola() {
+  const pendientes = interconsultas.filter(ic => ic.estado === 'pendiente').length;
+  document.getElementById('contador-pendientes').textContent =
+    pendientes === 1 ? '1 pendiente' : pendientes + ' pendientes';
+
+  document.getElementById('lista-cola').innerHTML = interconsultas.map(ic => {
+    const p = ic.prediccion.prob_cancer;
+    const dist = ic.estado === 'pendiente'
+      ? '<span class="distintivo d-pend">Pendiente</span>'
+      : `<span class="distintivo ${DISTINTIVO[ic.decision_medica]}">${ETIQUETA[ic.decision_medica]}</span>`;
+    return `
+      <div class="ic ${nivel(p)} ${seleccionada === ic.id ? 'sel' : ''}" data-id="${esc(ic.id)}"
+           role="button" tabindex="0" aria-pressed="${seleccionada === ic.id}">
+        <div class="fila">
+          <div class="idlinea">
+            <span class="folio">${esc(ic.id)}</span>
+            <span class="semi">${esc(ic.paciente)}</span>
+          </div>
+          <div>${dist}</div>
+        </div>
+        <p class="motivo">${esc(ic.motivo_consulta)}</p>
+        <div class="predfila">
+          <div>
+            <div class="etq">Riesgo de cáncer (modelo)</div>
+            <div class="linea-base">
+              <span class="grande ${claseRiesgo(p)}">${pct(p,0)}</span>
+              <span class="suave sm">${esc(ic.prediccion.urgencia)}</span>
+            </div>
+          </div>
+          <div class="barra-cont">
+            <div class="barra"><div class="relleno ${claseRelleno(p)}" style="width:${p*100}%"></div></div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.querySelectorAll('#lista-cola .ic').forEach(el => {
+    const abrir = () => { seleccionada = el.dataset.id; pintar(); };
+    el.addEventListener('click', abrir);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); }
+    });
+  });
+}
+
+function pintarMetricas() {
+  const tr = tasaRechazo();
+  document.getElementById('m-auc').textContent    = num(metricas.auc_roc, 3);
+  document.getElementById('m-sens').textContent   = pct(metricas.sensibilidad, 0);
+  document.getElementById('m-spec').textContent   = pct(metricas.especificidad, 0);
+  document.getElementById('m-total').textContent  = metricas.total_revisados;
+  const mr = document.getElementById('m-rechazo');
+  mr.textContent = pct(tr, 1);
+  mr.style.color = tr > UMBRAL_DESVIACION ? 'var(--ambar-osc)' : 'var(--texto)';
+  document.getElementById('m-proximo').textContent = metricas.proximo_reentrenamiento;
+  document.getElementById('m-ultimo').textContent  = metricas.ultimo_reentrenamiento;
+
+  document.getElementById('f-acep').textContent = retroalimentacion.aceptadas;
+  document.getElementById('f-rech').textContent = retroalimentacion.rechazadas;
+  document.getElementById('f-esc').textContent  = retroalimentacion.escaladas;
+
+  document.getElementById('alerta-desviacion').innerHTML = tr > UMBRAL_DESVIACION ? `
+    <div class="alerta" role="alert">
+      <svg class="icono" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div>
+        <p class="t">Alerta de desviación del modelo (drift)</p>
+        <p class="d">La tasa de rechazo médico (${pct(tr,1)}) supera el umbral definido de ${pct(UMBRAL_DESVIACION,0)}. Se recomienda reentrenar el modelo.</p>
+      </div>
+    </div>` : '';
+}
+
+function pintarCockpit() {
+  const host = document.getElementById('cockpit');
+  const ic = interconsultas.find(x => x.id === seleccionada);
+  if (!ic) { host.innerHTML = ''; return; }
+
+  const p = ic.prediccion.prob_cancer;
+
+  const diagnosticos = ic.prediccion.diagnosticos.map(([nombre, prob], i) =>
+    `<div class="entre sm" style="padding:.15rem 0">
+       <span>${i+1}. ${esc(nombre)}</span>
+       <span class="semi mono suave">${num(prob,2)}</span>
+     </div>`).join('');
+
+  const shap = Object.entries(ic.shap)
+    .sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .slice(0,4)
+    .map(([variable, valor]) => `
+      <div class="shap-fila">
+        <span class="sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(variable)}</span>
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <div class="shap-barra"><div class="relleno ${valor>0?'pos':'neg'}" style="width:${Math.abs(valor)*100}%"></div></div>
+          <span class="shap-val">${valor>0?'+':'−'}${num(Math.abs(valor),2)}</span>
+        </div>
+      </div>`).join('');
+
+  const bloqueDecision = ic.estado === 'pendiente' ? `
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div>
+        <label for="justificacion">Observaciones / justificación (opcional)</label>
+        <textarea id="justificacion" rows="3" placeholder="Ej.: paciente joven sin factores de riesgo, considerar seguimiento en atención primaria antes de derivar..."></textarea>
+      </div>
+      <div class="botonera">
+        <button class="b-acep" data-decision="aceptar">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          Aceptar recomendación
+        </button>
+        <button class="b-rech" data-decision="rechazar">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+          Rechazar recomendación
+        </button>
+        <button class="b-esc" data-decision="escalar">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          Escalar a 2ª opinión
+        </button>
+      </div>
+    </div>` : `
+    <div class="panel">
+      <div class="sm" style="margin-bottom:.4rem">
+        <span class="suave">Decisión:</span>
+        <span class="bold" style="color:${COLOR_DEC[ic.decision_medica]}">${ETIQUETA[ic.decision_medica].toUpperCase()}</span>
+      </div>
+      <div class="sm" style="margin-bottom:.4rem">
+        <span class="suave">Fecha de revisión:</span> ${esc(ic.fecha_revision)}
+      </div>
+      ${ic.justificacion ? `<div class="sm"><span class="suave">Justificación:</span> ${esc(ic.justificacion)}</div>` : ''}
+    </div>`;
+
+  host.innerHTML = `
+    <div class="cockpit">
+      <div style="margin-bottom:1.5rem">
+        <h2>Panel de Revisión Médica</h2>
+        <p class="suave sm" style="margin:.15rem 0 0">Supervisión médica obligatoria antes de ejecutar cualquier acción</p>
+      </div>
+      <div class="pila6">
+        <div class="dos-md">
+          <div>
+            <h3 style="margin-bottom:.85rem">Información del Paciente</h3>
+            <div class="sm" style="display:flex;flex-direction:column;gap:.5rem">
+              <div><span class="suave">Folio:</span> <span class="semi">${esc(ic.id)}</span></div>
+              <div><span class="suave">Paciente:</span> <span class="semi">${esc(ic.paciente)}</span></div>
+              <div><span class="suave">Comorbilidades:</span> ${esc(ic.comorbilidades)}</div>
+              <div><span class="suave">Fecha de ingreso:</span> ${esc(ic.fecha_ingreso)}</div>
+              <div style="margin-top:.5rem">
+                <div class="etq">Exámenes de laboratorio recientes</div>
+                <div class="xs mono panel" style="padding:.6rem">
+                  Hb: ${num(ic.laboratorio.hemoglobina,1)} g/dL &nbsp;|&nbsp;
+                  Leucocitos: ${num(ic.laboratorio.leucocitos,1)} ×10³/µL &nbsp;|&nbsp;
+                  Creatinina: ${num(ic.laboratorio.creatinina,1)} mg/dL
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 style="margin-bottom:.85rem">Presentación Clínica</h3>
+            <div class="sm panel">${esc(ic.motivo_consulta)}</div>
+          </div>
+        </div>
+
+        <div class="seccion">
+          <h3>Predicción del Modelo y Explicabilidad (SHAP)</h3>
+          <div class="dos-md">
+            <div class="panel">
+              <div class="etq">Riesgo de cáncer (puntaje continuo)</div>
+              <div class="enorme ${claseRiesgo(p)}">${pct(p,1)}</div>
+              <div class="sm" style="margin-bottom:1rem">Categoría de urgencia: <span class="semi">${esc(ic.prediccion.urgencia)}</span></div>
+              <div class="etq">Diagnósticos más probables</div>
+              <div>${diagnosticos}</div>
+            </div>
+            <div class="panel">
+              <div class="etq">Variables que impulsan la predicción (SHAP)</div>
+              <div style="display:flex;flex-direction:column;gap:.6rem">${shap}</div>
+              <div class="leyenda">
+                <span><span class="punto" style="background:var(--rojo)"></span>Aumenta el riesgo</span>
+                <span><span class="punto" style="background:var(--azul-medio)"></span>Disminuye el riesgo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="seccion">
+          <h3>Decisión del Médico Contralor</h3>
+          ${bloqueDecision}
+        </div>
+      </div>
+    </div>`;
+
+  host.querySelectorAll('button[data-decision]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.dataset.decision;
+      const ta = document.getElementById('justificacion');
+      const texto = (ta && ta.value.trim()) || (d === 'escalar' ? 'Escalada para segunda opinión' : '');
+      registrarDecision(ic.id, d, texto);
+    });
+  });
+
+  host.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function pintarAuditoria() {
+  document.getElementById('lista-auditoria').innerHTML = auditoria.map(reg => `
+    <div class="audit-item">
+      <div class="entre" style="margin-bottom:.2rem;gap:1rem">
+        <span class="suave xs mono">${esc(reg.fecha)}</span>
+        <span class="semi xs" style="color:var(--azul)">${esc(reg.usuario)}</span>
+      </div>
+      <div class="semi">${esc(reg.accion)}</div>
+      <div class="suave xs" style="margin-top:.15rem">${esc(reg.detalle)}</div>
+    </div>`).join('');
+}
+
+function pintar() {
+  pintarCola();
+  pintarMetricas();
+  pintarCockpit();
+  pintarAuditoria();
+}
+
+pintar();
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+DETALLE TECNICO: ESTUDIOS, MODELOS Y PROCEDIMIENTOS DEL PAPER NSP 2026
+=========================================================================
+(Para uso de referencia al desarrollar / replicar el pipeline con un LLM)
+
+
+1. ESTUDIOS DE REFERENCIA CITADOS
+=========================================================================
+
+Ortiz Saez (2022), U. de Chile
+  Metodo: Red neuronal + SMOTE (balanceo sintetico)
+  Contexto: terapia fisica ambulatoria
+  Resultado: AUC 0,76
+  Uso en el paper: referente chileno mas cercano; se compara el AUC 0,749
+  del modelo propio contra este.
+
+Valenzuela-Nunez et al. (2023)
+  Metodo: SVM + SMOTE
+  Resultado: AUC 0,851
+  Uso en el paper: techo superior de referencia; la brecha se atribuye a
+  un historial de asistencia mas profundo y al balanceo sintetico, no a
+  la familia de modelo.
+
+Alturbag (2024)
+  Metodo: revision narrativa (Cureus)
+  Hallazgo: derivacion desde medico general y mayor distancia al hospital
+  se asocian a mas inasistencia.
+  Uso en el paper: respalda el hallazgo de que el origen de la derivacion
+  domina sobre otros factores.
+
+Zambrano et al. (2024)
+  Metodo: enfoque mixto, hospital ecuatoriano
+  Hallazgo: problemas de transporte y tiempos de espera prolongados como
+  predictores significativos.
+  Uso en el paper: coincidencia externa con los determinantes encontrados.
+
+Hurtado Gonzalez (2025)
+  Metodo: propuesta de diseno de sistema (Quibdo, Colombia)
+  Arquitectura propuesta: riesgo predictivo + recordatorio + sobre-reserva.
+  Uso en el paper: el trabajo dice replicar este marco pero anadiendo
+  cuantificacion empirica y evaluacion causal de una intervencion real
+  (diseno DiD).
+
+Tassinari et al. (2025)
+  Metodo: record linkage en bases administrativas de salud publica
+  Uso en el paper: sustenta la tecnica de enlace determinístico y
+  probabilistico usada para completar el campo "origen".
+
+Barboi et al. (2026)
+  Metodo: evaluacion de precision del linkage probabilistico por subgrupo
+  sociodemografico, en 4 bases de datos.
+  Hallazgo: la exactitud del linkage varia segun caracteristicas
+  demograficas.
+  Uso en el paper: limitacion reconocida — la cobertura del origen
+  completado por linkage puede no ser uniforme entre subgrupos.
+
+
+2. MODELOS DE MACHINE LEARNING COMPARADOS
+=========================================================================
+
+Setup comun:
+  - Particion 70/30 estratificada
+  - Universo: casos Atendidos + NSP (n = 388.473)
+  - AUC reportado con IC95% via bootstrap
+  - Software: Python (scikit-learn, xgboost, scipy, openpyxl, matplotlib)
+
+Resultados por modelo:
+
+  Regresion Logistica
+    AUC-ROC [IC95%]: 0,726 [0,722-0,730]
+    Captura: 61,1%
+    Lift: 1,83x
+
+  Arbol de Decision
+    AUC-ROC [IC95%]: 0,723 [0,719-0,727]
+    Captura: 60,5%
+    Lift: 1,81x
+
+  Random Forest
+    AUC-ROC [IC95%]: 0,742 [0,737-0,745]
+    Captura: 63,2%
+    Lift: 1,89x
+
+  Gradient Boosting
+    AUC-ROC [IC95%]: 0,746 [0,742-0,749]
+    Captura: 63,6%
+    Lift: 1,91x
+
+  XGBoost (modelo ganador)
+    AUC-ROC [IC95%]: 0,749 [0,745-0,752]
+    Captura: 64,0%
+    Lift: 1,92x
+
+Validacion adicional (control de fuga de datos):
+  GroupKFold agrupado por paciente (RUT) — sin pacientes compartidos
+  entre entrenamiento y prueba.
+  Resultado: AUC 0,750, practicamente identico al esquema 70/30.
+  Conclusion: descarta fuga de informacion por historial repetido de un
+  mismo paciente entre train y test.
+
+Variables de entrada y su fuerza de asociacion (V de Cramer, bivariado):
+  - Origen de la consulta (APS/Urgencia/CAE)........... 0,138
+  - Comuna de origen.................................... 0,134
+  - Especialidad de origen.............................. 0,122
+  - Tiempo de espera (lead time)........................ 0,103
+  - Especialidad de la cita.............................. 0,096
+  - Establecimiento de origen (normalizado, cod. DEIS)... 0,094
+  - Rango etario......................................... 0,081
+  - Dia de la semana..................................... 0,035
+  - Comuna del paciente.................................. 0,034
+  - Franja horaria....................................... 0,032
+
+  Adicionales incorporadas al modelo (no bivariadas puras):
+  - Conducta historica del paciente (causales de egreso de
+    interconsultas previas, calculada SIN fuga temporal: solo se usan
+    interconsultas con egreso anterior a la fecha de la cita evaluada).
+    Aporte marginal al AUC porque es redundante con el historial propio
+    de no-show, pero relevante para depurar el universo (permite excluir
+    pacientes fallecidos).
+  - Confirmacion por WhatsApp (Si/No, piloto ~27% de cobertura):
+    variable fuertemente discriminante. Responder "No" se asocia a faltar
+    ~70,5% de las veces; confirmar se asocia a ~11%. Su aporte agregado
+    al AUC esta acotado por la cobertura parcial del piloto, no por
+    debilidad de la senal.
+
+Importancia por permutacion:
+  Tras consolidar los establecimientos de origen por codigo DEIS, la
+  senal de origen se concentra en la comuna de origen (geografia:
+  distancia y vulnerabilidad), y el establecimiento puntual aporta de
+  forma modesta.
+
+
+3. PROCEDIMIENTOS METODOLOGICOS CLAVE
+=========================================================================
+
+a) EMBUDO DE DEPURACION DE DATOS (reproducible, paso a paso)
+   Reduccion de 3.334.200 registros brutos a 464.140 registros finales,
+   mediante filtros secuenciales, cada uno con criterio y justificacion
+   documentados:
+
+   1. Consulta Nueva de especialidad
+      (excluye controles, consultas repetidas/abreviadas, procedimientos)
+      -> 817.056 registros
+
+   2. Excluir prestaciones GES y Lista de Espera Quirurgica (LEQ)
+      -> 723.601 registros
+
+   3. Solo profesional medico
+      (Tipo Profesional != Medico se excluye; cuando el dato faltaba se
+      infirio por el tipo de prestacion, recuperando 86.386 consultas
+      medicas validas)
+      -> 528.454 registros
+
+   4. Solo presencial
+      (excluye telemedicina, procedimientos, atencion remota)
+      -> 528.400 registros
+
+   5. Excluir circuitos administrativos/clinicos especiales
+      (atencion a funcionarios, anestesiologia, conducto especial,
+      comites, nutriologia, Ley Ricarte Soto, atencion domiciliaria y
+      telefonica, receta y examen)
+      -> 495.449 registros
+
+   6. Solo estados con desenlace efectivo
+      (excluye Agendado, Transferido, No-Atendido por otros motivos,
+      Llego-no-atendido; la "agenda neta" solo considera Atendidos +
+      Cancelados + NSP)
+      -> 464.140 registros
+
+   Filtro adicional aplicado al SUBUNIVERSO DE MODELADO (no a la base
+   completa):
+   - Exclusion de citas posteriores a la fecha de defuncion del paciente
+     ("no-show fantasma"). Se determina la fecha de defuncion cruzando
+     dos fuentes (nomina oficial de defunciones + causal de egreso de
+     interconsulta por fallecimiento) y se conserva la fecha mas
+     temprana por paciente. Toda cita posterior a esa fecha se excluye
+     del entrenamiento del modelo. En este estudio: 442 citas excluidas
+     sobre 388.915 -> queda en 388.473.
+
+b) ENLACE DE REGISTROS (RECORD LINKAGE) para completar el campo "origen"
+   - Metodo determinístico: por identificador unico de interconsulta
+     (ID_LOCAL = NRO_LE)
+   - Metodo probabilistico/difuso: por identificador de paciente +
+     especialidad + fecha, dentro de la ventana temporal de la
+     interconsulta
+   - Resultado: cobertura del campo "origen" sube de ~50% (registro
+     directo) a ~80% (tras enlace)
+   - Fuente metodologica: Tassinari et al. (2025)
+   - Limitacion reconocida: la exactitud del linkage puede variar segun
+     caracteristicas sociodemograficas (Barboi et al., 2026) -> la
+     cobertura del origen no es necesariamente uniforme entre subgrupos
+
+c) DISENO CUASI-EXPERIMENTAL: DIFERENCIAS-EN-DIFERENCIAS (DiD)
+   - Regresion logistica con termino de interaccion Grupo x Post
+     (variable Post = periodo posterior al inicio operativo de la
+     intervencion evaluada)
+   - Verificacion de tendencias paralelas en el pre-periodo (revisando
+     al menos 2 anos previos al inicio de la intervencion)
+   - Grupo tratamiento (recibe la intervencion) vs. grupo de comparacion
+     (gestion habitual, sin la intervencion)
+   - Metrica de salida: OR (odds ratio) de la interaccion, con IC95%
+   - Chequeo de robustez: replicar el analisis excluyendo periodos
+     atipicos identificados en la serie (ej. eventos de repriorizacion
+     operativa que distorsionan la comparabilidad)
+
+d) MODELO PREDICTIVO INDIVIDUAL — PIPELINE GENERAL
+   - Definicion de variable objetivo binaria (NSP si/no) sobre el
+     universo Atendidos+NSP (excluye estados sin desenlace)
+   - Ingenieria de variables: categoricas (origen, comuna, especialidad,
+     dia, franja) + numericas (lead time, edad) + historicas (conducta
+     previa del paciente, sin fuga temporal) + externas (confirmacion
+     por canal de mensajeria)
+   - Particion estratificada 70/30 para entrenamiento/prueba
+   - Comparacion de 5 familias de modelos (ver seccion 2)
+   - Seleccion del modelo con mejor AUC-ROC, reportando IC95% via
+     bootstrap
+   - Validacion cruzada agrupada por paciente (GroupKFold) como chequeo
+     de fuga de informacion
+   - Analisis de importancia de variables por permutacion para
+     interpretar el modelo ganador
+
+e) PROYECCION ESTADISTICA CON VALIDACION PROSPECTIVA
+   - Modelo de tendencia + estacionalidad, con intervalos de prediccion
+     (IP95%)
+   - Backtest de ventana expansiva: para cada mes de un periodo de
+     prueba, se entrena con toda la informacion disponible hasta ese
+     punto y se predice el mes siguiente; se compara la prediccion
+     contra el valor real observado
+   - Se excluyen del entrenamiento y de la evaluacion los periodos
+     atipicos identificados (ej. eventos operativos extraordinarios)
+   - Metrica de error: MAE (error medio absoluto), reportado por grupo
+     (tratamiento vs. comparacion)
+   - Proyeccion puntual a futuro (siguientes 6 meses) con IP95%
+
+f) SIMULACION MONTE CARLO PARA POLITICA DE SOBRE-RESERVA
+   - Definicion de bloques de capacidad fija (ej. C=20 cupos, equivalente
+     a la jornada de un profesional)
+   - Exclusion de periodos atipicos de la simulacion
+   - La decision de cuanto sobre-reservar se calibra en el conjunto de
+     entrenamiento; el resultado (cupos recuperados, sobrecupo generado)
+     se evalua sobre los desenlaces reales del conjunto de prueba
+   - Politicas comparadas:
+       P0: sin sobre-reserva (linea base)
+       P1: sobre-reserva uniforme (mismo N de citas extra en todo bloque,
+           sin usar el modelo)
+       P2: sobre-reserva proporcional al riesgo (usa las probabilidades
+           individuales del modelo, sumadas por bloque, para estimar
+           cuantas sillas se vaciaran y concentrar las citas extra en
+           los bloques de mayor riesgo)
+   - Metricas de salida: cupos recuperados por cada 100, sobrecupo
+     generado por cada 100, utilizacion resultante, costo
+     (sobrecupo/recuperado)
+   - Regla operativa sugerida, en 6 pasos:
+       1. Puntuar cada cita futura con el modelo de riesgo
+       2. Agrupar las citas por bloque de agenda
+       3. Sumar las probabilidades de NSP dentro del bloque para
+          estimar los cupos que se van a perder
+       4. Sobre-agendar ese numero estimado, redondeando hacia abajo y
+          priorizando los bloques de mayor riesgo
+       5. Fijar un tope maximo de sobrecupo tolerado (ej. <2 por cada
+          100 cupos)
+       6. Confirmar primero por el canal de recordatorio disponible y
+          sobre-reservar solo el riesgo remanente; medir y recalibrar
+          el modelo y la politica cada mes
+
+g) CUANTIFICACION DEL EFECTO DE AMPLIFICACION (RE-CITACION)
+   - Se mide, sobre el historial de interconsultas, el porcentaje de
+     citas con NSP que generan una nueva cita para la MISMA
+     interconsulta dentro de una ventana temporal definida (ej. 180
+     dias)
+   - Se compara esa probabilidad de re-citacion contra la probabilidad
+     de una nueva cita tras una atencion efectiva (grupo de referencia)
+   - La diferencia (exceso atribuible) permite estimar cuantos "cupos
+     adicionales" consume en promedio cada inasistencia, mas alla del
+     cupo directo perdido (en este estudio: del orden de 1,2 cupos por
+     cada NSP)
+   - Esto se usa para argumentar que reducir la inasistencia tiene un
+     efecto de desaturacion amplificado sobre el sistema completo
+
+
+4. DEFINICIONES OPERACIONALES CLAVE (para replicar el pipeline)
+=========================================================================
+
+  Agenda neta        = Atendidos + Cancelados + NSP
+                        (excluye estados sin desenlace: agendado,
+                        transferido, etc.)
+
+  Ausentismo          = NSP / Agenda neta
+                        (metrica usada para magnitud, DiD y proyeccion)
+
+  Tasa de inasistencia
+  condicional          = NSP / (Atendidos + NSP)
+                        (metrica usada para el modelo individual)
+
+  Lead time            = dias entre la fecha de reserva y la fecha de
+                          la cita
+
+  Validacion cruzada
+  por paciente          = GroupKFold usando el identificador de paciente
+                          como grupo, para evitar que el mismo paciente
+                          aparezca en train y test simultaneamente

@@ -1,0 +1,1116 @@
+{
+  "id": "e7f98b0f-57b2-4044-8251-e04319d1f624",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.corrida": {
+      "name": "corrida",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "agente": {
+          "name": "agente",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "iniciada_en": {
+          "name": "iniciada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terminada_en": {
+          "name": "terminada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "costo_usd": {
+          "name": "costo_usd",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_corrida_agente": {
+          "name": "ix_corrida_agente",
+          "columns": [
+            {
+              "expression": "agente",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.episodio": {
+      "name": "episodio",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "paciente_id": {
+          "name": "paciente_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "especialidad": {
+          "name": "especialidad",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "establecimiento": {
+          "name": "establecimiento",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha_ingreso": {
+          "name": "fecha_ingreso",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "es_ges": {
+          "name": "es_ges",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plazo_ges_dias": {
+          "name": "plazo_ges_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_ultimo_movimiento": {
+          "name": "fecha_ultimo_movimiento",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado_ruta": {
+          "name": "estado_ruta",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo_diagnostico": {
+          "name": "codigo_diagnostico",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diagnostico": {
+          "name": "diagnostico",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sospecha_diag": {
+          "name": "sospecha_diag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motivo_resumen": {
+          "name": "motivo_resumen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prioridad": {
+          "name": "prioridad",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estado_revision": {
+          "name": "estado_revision",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origen_dato": {
+          "name": "origen_dato",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usuario_creacion": {
+          "name": "usuario_creacion",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_creacion_registro": {
+          "name": "fecha_creacion_registro",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usuario_ultima_modificacion": {
+          "name": "usuario_ultima_modificacion",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "clave_maestra": {
+          "name": "clave_maestra",
+          "type": "varchar(400)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_episodio_paciente_id": {
+          "name": "ix_episodio_paciente_id",
+          "columns": [
+            {
+              "expression": "paciente_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_episodio_especialidad": {
+          "name": "ix_episodio_especialidad",
+          "columns": [
+            {
+              "expression": "especialidad",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_episodio_prioridad": {
+          "name": "ix_episodio_prioridad",
+          "columns": [
+            {
+              "expression": "prioridad",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_episodio_clave_maestra": {
+          "name": "ix_episodio_clave_maestra",
+          "columns": [
+            {
+              "expression": "clave_maestra",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "episodio_paciente_id_paciente_id_fk": {
+          "name": "episodio_paciente_id_paciente_id_fk",
+          "tableFrom": "episodio",
+          "tableTo": "paciente",
+          "columnsFrom": [
+            "paciente_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.evento_corrida": {
+      "name": "evento_corrida",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "corrida_id": {
+          "name": "corrida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orden": {
+          "name": "orden",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contenido": {
+          "name": "contenido",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ix_evento_corrida_corrida_id": {
+          "name": "ix_evento_corrida_corrida_id",
+          "columns": [
+            {
+              "expression": "corrida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "evento_corrida_corrida_id_corrida_id_fk": {
+          "name": "evento_corrida_corrida_id_corrida_id_fk",
+          "tableFrom": "evento_corrida",
+          "tableTo": "corrida",
+          "columnsFrom": [
+            "corrida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.fuente": {
+      "name": "fuente",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "etiqueta": {
+          "name": "etiqueta",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detalle": {
+          "name": "detalle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "salud": {
+          "name": "salud",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ultima_lectura": {
+          "name": "ultima_lectura",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "registros_leidos": {
+          "name": "registros_leidos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ix_fuente_slug": {
+          "name": "ix_fuente_slug",
+          "columns": [
+            {
+              "expression": "slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "fuente_nombre_key": {
+          "name": "fuente_nombre_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "nombre"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.hito": {
+      "name": "hito",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "episodio_id": {
+          "name": "episodio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fecha": {
+          "name": "fecha",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuente_id": {
+          "name": "fuente_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "observacion": {
+          "name": "observacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_hito_episodio_id": {
+          "name": "ix_hito_episodio_id",
+          "columns": [
+            {
+              "expression": "episodio_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_hito_fuente_id": {
+          "name": "ix_hito_fuente_id",
+          "columns": [
+            {
+              "expression": "fuente_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "hito_episodio_id_episodio_id_fk": {
+          "name": "hito_episodio_id_episodio_id_fk",
+          "tableFrom": "hito",
+          "tableTo": "episodio",
+          "columnsFrom": [
+            "episodio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "hito_fuente_id_fuente_id_fk": {
+          "name": "hito_fuente_id_fuente_id_fk",
+          "tableFrom": "hito",
+          "tableTo": "fuente",
+          "columnsFrom": [
+            "fuente_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_hito_episodio_tipo_fuente": {
+          "name": "uq_hito_episodio_tipo_fuente",
+          "nullsNotDistinct": false,
+          "columns": [
+            "episodio_id",
+            "tipo",
+            "fuente_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.incidencia": {
+      "name": "incidencia",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "fuente_id": {
+          "name": "fuente_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "episodio_id": {
+          "name": "episodio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "corrida_id": {
+          "name": "corrida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estado": {
+          "name": "estado",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ix_incidencia_fuente_id": {
+          "name": "ix_incidencia_fuente_id",
+          "columns": [
+            {
+              "expression": "fuente_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_incidencia_estado": {
+          "name": "ix_incidencia_estado",
+          "columns": [
+            {
+              "expression": "estado",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "incidencia_fuente_id_fuente_id_fk": {
+          "name": "incidencia_fuente_id_fuente_id_fk",
+          "tableFrom": "incidencia",
+          "tableTo": "fuente",
+          "columnsFrom": [
+            "fuente_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "incidencia_episodio_id_episodio_id_fk": {
+          "name": "incidencia_episodio_id_episodio_id_fk",
+          "tableFrom": "incidencia",
+          "tableTo": "episodio",
+          "columnsFrom": [
+            "episodio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "incidencia_corrida_id_corrida_id_fk": {
+          "name": "incidencia_corrida_id_corrida_id_fk",
+          "tableFrom": "incidencia",
+          "tableTo": "corrida",
+          "columnsFrom": [
+            "corrida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.paciente": {
+      "name": "paciente",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rut": {
+          "name": "rut",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "edad_rango": {
+          "name": "edad_rango",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prevision": {
+          "name": "prevision",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telefono": {
+          "name": "telefono",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "comuna": {
+          "name": "comuna",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "region": {
+          "name": "region",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sexo": {
+          "name": "sexo",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_paciente_rut": {
+          "name": "ix_paciente_rut",
+          "columns": [
+            {
+              "expression": "rut",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.propuesta": {
+      "name": "propuesta",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "episodio_id": {
+          "name": "episodio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "corrida_id": {
+          "name": "corrida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "agente": {
+          "name": "agente",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "accion_propuesta": {
+          "name": "accion_propuesta",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "accion_aprobada": {
+          "name": "accion_aprobada",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nota": {
+          "name": "nota",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estado": {
+          "name": "estado",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resolutor": {
+          "name": "resolutor",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resuelta_en": {
+          "name": "resuelta_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_propuesta_episodio_id": {
+          "name": "ix_propuesta_episodio_id",
+          "columns": [
+            {
+              "expression": "episodio_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_propuesta_estado": {
+          "name": "ix_propuesta_estado",
+          "columns": [
+            {
+              "expression": "estado",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "propuesta_episodio_id_episodio_id_fk": {
+          "name": "propuesta_episodio_id_episodio_id_fk",
+          "tableFrom": "propuesta",
+          "tableTo": "episodio",
+          "columnsFrom": [
+            "episodio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "propuesta_corrida_id_corrida_id_fk": {
+          "name": "propuesta_corrida_id_corrida_id_fk",
+          "tableFrom": "propuesta",
+          "tableTo": "corrida",
+          "columnsFrom": [
+            "corrida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tabla_maestra_tipo": {
+      "name": "tabla_maestra_tipo",
+      "schema": "",
+      "columns": {
+        "row_id": {
+          "name": "row_id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "clave_natural": {
+          "name": "clave_natural",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rut_paciente": {
+          "name": "rut_paciente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nombre_paciente": {
+          "name": "nombre_paciente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telefono_contacto": {
+          "name": "telefono_contacto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_diagnostico": {
+          "name": "codigo_diagnostico",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diagnostico": {
+          "name": "diagnostico",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sospecha_diag": {
+          "name": "sospecha_diag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motivo_resumen": {
+          "name": "motivo_resumen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prioridad": {
+          "name": "prioridad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ges": {
+          "name": "ges",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "especialidad_destino": {
+          "name": "especialidad_destino",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estado_revision": {
+          "name": "estado_revision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_ingreso_lista": {
+          "name": "fecha_ingreso_lista",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_ultima_actualizacion": {
+          "name": "fecha_ultima_actualizacion",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dias_en_espera": {
+          "name": "dias_en_espera",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alerta_vencimiento": {
+          "name": "alerta_vencimiento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "establecimiento_origen": {
+          "name": "establecimiento_origen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "comuna_paciente": {
+          "name": "comuna_paciente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "region": {
+          "name": "region",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sexo": {
+          "name": "sexo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "edad_rango": {
+          "name": "edad_rango",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prevision": {
+          "name": "prevision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origen_dato": {
+          "name": "origen_dato",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usuario_creacion": {
+          "name": "usuario_creacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fecha_creacion_registro": {
+          "name": "fecha_creacion_registro",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usuario_ultima_modificacion": {
+          "name": "usuario_ultima_modificacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_tabla_maestra_tipo_clave_natural": {
+          "name": "ix_tabla_maestra_tipo_clave_natural",
+          "columns": [
+            {
+              "expression": "clave_natural",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

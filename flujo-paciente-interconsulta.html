@@ -1,0 +1,871 @@
+<title>Flujo del paciente: interconsulta, lista de espera y evento de salida</title>
+
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #eaeff0;
+    --surface: #ffffff;
+    --surface-2: #f4f7f8;
+    --ink: #0f1e26;
+    --muted: #566d76;
+    --faint: #74898f;
+    --line: #cbd8dc;
+    --line-strong: #9db0b6;
+    --acc: #0b6e70;
+    --acc-soft: #d8ecec;
+    --wait: #8f5a06;
+    --wait-soft: #f6e9d3;
+    --ok: #256e4c;
+    --ok-soft: #d9ecdf;
+    --stop: #a1382f;
+    --stop-soft: #f4dedb;
+    --shadow: 0 1px 2px rgba(15, 30, 38, .06), 0 8px 24px -16px rgba(15, 30, 38, .35);
+
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --paper: #0a1216;
+      --surface: #0f1d22;
+      --surface-2: #16272d;
+      --ink: #e3edef;
+      --muted: #9bafb6;
+      --faint: #7d9299;
+      --line: #23383f;
+      --line-strong: #405a62;
+      --acc: #45b6b0;
+      --acc-soft: #10353a;
+      --wait: #dca94c;
+      --wait-soft: #33280f;
+      --ok: #5cb98a;
+      --ok-soft: #12301f;
+      --stop: #e58379;
+      --stop-soft: #37191a;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 28px -18px rgba(0, 0, 0, .9);
+    }
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --paper: #eaeff0;
+    --surface: #ffffff;
+    --surface-2: #f4f7f8;
+    --ink: #0f1e26;
+    --muted: #566d76;
+    --faint: #74898f;
+    --line: #cbd8dc;
+    --line-strong: #9db0b6;
+    --acc: #0b6e70;
+    --acc-soft: #d8ecec;
+    --wait: #8f5a06;
+    --wait-soft: #f6e9d3;
+    --ok: #256e4c;
+    --ok-soft: #d9ecdf;
+    --stop: #a1382f;
+    --stop-soft: #f4dedb;
+    --shadow: 0 1px 2px rgba(15, 30, 38, .06), 0 8px 24px -16px rgba(15, 30, 38, .35);
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0a1216;
+    --surface: #0f1d22;
+    --surface-2: #16272d;
+    --ink: #e3edef;
+    --muted: #9bafb6;
+    --faint: #7d9299;
+    --line: #23383f;
+    --line-strong: #405a62;
+    --acc: #45b6b0;
+    --acc-soft: #10353a;
+    --wait: #dca94c;
+    --wait-soft: #33280f;
+    --ok: #5cb98a;
+    --ok-soft: #12301f;
+    --stop: #e58379;
+    --stop-soft: #37191a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 28px -18px rgba(0, 0, 0, .9);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 56px 24px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--acc);
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(30px, 4.4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -.025em;
+    font-weight: 760;
+    text-wrap: balance;
+    margin: 12px 0 0;
+  }
+
+  .deck {
+    margin: 18px 0 0;
+    max-width: 64ch;
+    font-size: 17.5px;
+    color: var(--muted);
+  }
+
+  .deck strong { color: var(--ink); font-weight: 620; }
+
+  h2 {
+    font-size: 13px;
+    font-family: var(--mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--faint);
+    margin: 0 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* ---------- figura ---------- */
+
+  figure { margin: 0; }
+
+  .canvas {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+    padding: 20px 20px 12px;
+    overflow-x: auto;
+  }
+
+  .canvas svg {
+    display: block;
+    min-width: 940px;
+    width: 100%;
+    height: auto;
+    color: var(--ink);
+  }
+
+  /* formas del diagrama */
+  .box       { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 1.2; }
+  .box-in    { fill: var(--surface);   stroke: var(--line-strong); stroke-width: 1.2; }
+  .b-wait    { fill: var(--wait-soft); stroke: var(--wait); stroke-width: 1.4; }
+  .b-ok      { fill: var(--ok-soft);   stroke: var(--ok);   stroke-width: 1.4; }
+  .b-acc     { fill: var(--acc-soft);  stroke: var(--acc);  stroke-width: 1.4; }
+  .b-stop    { fill: var(--stop-soft); stroke: var(--stop); stroke-width: 1.4; }
+  .dot       { fill: currentColor; }
+
+  /* trazos */
+  .flow      { fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .flow-thin { fill: none; stroke: currentColor; stroke-width: 1.3; }
+  .ret       { fill: none; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .ret-stop  { stroke: var(--stop); }
+  .ret-acc   { stroke: var(--acc); }
+  .ret-wait  { stroke: var(--wait); }
+  .bracket   { fill: none; stroke: var(--line-strong); stroke-width: 1.3; }
+  .key-dash  { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 5 4; }
+
+  /* puntas de flecha */
+  .m-ink  { fill: var(--ink); }
+  .m-stop { fill: var(--stop); }
+  .m-acc  { fill: var(--acc); }
+  .m-wait { fill: var(--wait); }
+
+  /* texto del diagrama */
+  .svg-title { font: 600 13px var(--sans); letter-spacing: .01em; }
+  .svg-sub   { font: 400 11.5px var(--sans); }
+  .svg-tag   { font: 600 10px var(--mono); letter-spacing: .12em; }
+  .svg-edge  { font: 500 11px var(--mono); letter-spacing: .03em; }
+
+  .t-ink   { fill: var(--ink); }
+  .t-muted { fill: var(--muted); }
+  .t-faint { fill: var(--faint); }
+  .t-wait  { fill: var(--wait); }
+  .t-ok    { fill: var(--ok); }
+  .t-acc   { fill: var(--acc); }
+  .t-stop  { fill: var(--stop); }
+
+  figcaption {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 78ch;
+  }
+
+  /* ---------- estaciones ---------- */
+
+  .stations {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .station {
+    --st: var(--acc);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--st);
+    border-radius: 3px;
+    padding: 22px 22px 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .station--espera { --st: var(--wait); }
+  .station--salida { --st: var(--ok); }
+
+  .station .num {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--st);
+  }
+
+  .station h3 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -.015em;
+    font-weight: 680;
+  }
+
+  .station p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+  .fields {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  .fields li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 8px;
+    background: var(--surface-2);
+    border-left: 2px solid var(--st);
+  }
+
+  .fields span { color: var(--faint); font-size: 11px; text-align: right; }
+
+  .station .rule {
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px dashed var(--line-strong);
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .rule b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  /* ---------- tabla ---------- */
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 780px;
+    font-size: 14px;
+  }
+
+  thead th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 600;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--muted);
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody td:first-child { color: var(--ink); font-weight: 570; }
+  td.dato { font-family: var(--mono); font-size: 12px; }
+
+  .chip {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .chip--ok   { background: var(--ok-soft);   color: var(--ok); }
+  .chip--acc  { background: var(--acc-soft);  color: var(--acc); }
+  .chip--stop { background: var(--stop-soft); color: var(--stop); }
+
+  th.num, td.num {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  tbody td.num.soft { color: var(--muted); }
+
+  /* ---------- desenlaces observados ---------- */
+
+  .observed { display: flex; flex-direction: column; gap: 18px; }
+
+  .meter {
+    display: flex;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .meter > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .meter > div + div { border-left: 1px solid var(--line); }
+
+  .seg--at  { background: var(--ok-soft);   color: var(--ok); }
+  .seg--nsp { background: var(--wait-soft); color: var(--wait); }
+  .seg--na  { background: var(--surface-2); color: var(--faint); }
+
+  .meter-key {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: .04em;
+    color: var(--faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+
+  .fn {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--acc);
+    vertical-align: super;
+  }
+
+  .edge--data li { border-left-color: var(--acc); }
+
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--wait);
+    border-radius: 3px;
+    padding: 20px 22px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .callout h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 680;
+    letter-spacing: -.012em;
+  }
+
+  .callout p { margin: 0; font-size: 14.5px; color: var(--muted); max-width: 74ch; }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 36px;
+    padding-top: 2px;
+  }
+
+  .stat { display: flex; flex-direction: column; gap: 3px; }
+
+  .stat b {
+    font-family: var(--mono);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--wait);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em;
+    line-height: 1.1;
+  }
+
+  .stat span {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .unit-warn {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 78ch;
+  }
+
+  .unit-warn b { color: var(--ink); font-weight: 620; }
+
+  /* ---------- reloj ---------- */
+
+  .clock {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .formula code {
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 2;
+    display: block;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .formula code em { font-style: normal; color: var(--acc); }
+  .formula p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  .edge {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .edge li {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--wait);
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .edge b { color: var(--ink); font-weight: 620; }
+
+  .note {
+    font-size: 13.5px;
+    color: var(--faint);
+    max-width: 76ch;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    margin: 0;
+  }
+
+  @media (max-width: 880px) {
+    .stations, .clock { grid-template-columns: 1fr; }
+    .wrap { padding: 40px 18px 72px; gap: 44px; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Modelo de flujo · registro de lista de espera</p>
+    <h1>De la interconsulta al evento de salida</h1>
+    <p class="deck">Un paciente no “está” en lista de espera: <strong>una solicitud de interconsulta permanece abierta a su nombre</strong>. El episodio se abre cuando la solicitud se acepta y se cierra cuando ocurre un evento de salida, sea o no una atención. Todo lo que se mide —tiempo de espera, stock, resolutividad— se deriva de esas dos fechas y de la causal que cierra.</p>
+  </header>
+
+  <section>
+    <h2>El circuito completo</h2>
+    <figure>
+      <div class="canvas">
+        <svg viewBox="0 0 1160 470" role="img" aria-label="Diagrama del flujo del paciente: la atención de origen emite una solicitud de interconsulta que pasa por evaluación de pertinencia. Si se devuelve, no ingresa al registro. Si se acepta, se marca la fecha de entrada y el episodio queda abierto en lista de espera, donde se prioriza, se gestiona contacto y agenda, y se agenda la cita, con un ciclo de repriorización y reagenda que no reinicia el reloj. En la fecha de salida el flujo se bifurca en tres desenlaces: atención otorgada, resolución sin atención en espera, o cierre sin resolución. La atención otorgada puede emitir una nueva solicitud, que abre un episodio nuevo.">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="m-ink" d="M 0 0 L 10 5 L 0 10 z"/>
+            </marker>
+            <marker id="ar-stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="m-stop" d="M 0 0 L 10 5 L 0 10 z"/>
+            </marker>
+            <marker id="ar-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="m-acc" d="M 0 0 L 10 5 L 0 10 z"/>
+            </marker>
+            <marker id="ar-wait" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="m-wait" d="M 0 0 L 10 5 L 0 10 z"/>
+            </marker>
+          </defs>
+
+          <!-- ORIGEN -->
+          <rect class="box" x="16" y="112" width="150" height="76" rx="3"/>
+          <text class="svg-tag t-faint" x="30" y="134">ORIGEN</text>
+          <text class="svg-title t-ink" x="30" y="154">Atención de origen</text>
+          <text class="svg-sub t-muted" x="30" y="172">APS u otra especialidad</text>
+
+          <line class="flow" x1="166" y1="150" x2="202" y2="150" marker-end="url(#ar)"/>
+          <text class="svg-edge t-muted" x="184" y="141" text-anchor="middle">emite SIC</text>
+
+          <!-- PERTINENCIA -->
+          <polygon class="box" points="272,102 336,150 272,198 208,150"/>
+          <text class="svg-title t-ink" x="272" y="146" text-anchor="middle">Pertinencia</text>
+          <text class="svg-sub t-muted" x="272" y="163" text-anchor="middle">y recepción</text>
+
+          <!-- devolución: no ingresa al registro -->
+          <path class="ret ret-stop" d="M 272 102 L 272 66 L 91 66 L 91 114" marker-end="url(#ar-stop)"/>
+          <text class="svg-edge t-stop" x="184" y="58" text-anchor="middle">devuelta · no ingresa al registro</text>
+
+          <line class="flow" x1="336" y1="150" x2="386" y2="150" marker-end="url(#ar)"/>
+          <text class="svg-edge t-muted" x="361" y="141" text-anchor="middle">acepta</text>
+          <text class="svg-tag t-wait" x="361" y="174" text-anchor="middle">FECHA DE ENTRADA</text>
+
+          <!-- LISTA DE ESPERA -->
+          <rect class="b-wait" x="390" y="76" width="352" height="160" rx="3"/>
+          <text class="svg-tag t-wait" x="406" y="99">LISTA DE ESPERA · EPISODIO ABIERTO</text>
+
+          <rect class="box-in" x="406" y="110" width="100" height="52" rx="2"/>
+          <text class="svg-sub t-ink" x="456" y="132" text-anchor="middle">Priorización</text>
+          <text class="svg-sub t-muted" x="456" y="149" text-anchor="middle">clínica</text>
+
+          <line class="flow-thin" x1="506" y1="136" x2="512" y2="136" marker-end="url(#ar)"/>
+
+          <rect class="box-in" x="516" y="110" width="100" height="52" rx="2"/>
+          <text class="svg-sub t-ink" x="566" y="132" text-anchor="middle">Contacto y</text>
+          <text class="svg-sub t-muted" x="566" y="149" text-anchor="middle">gestión de agenda</text>
+
+          <line class="flow-thin" x1="616" y1="136" x2="622" y2="136" marker-end="url(#ar)"/>
+
+          <rect class="box-in" x="626" y="110" width="100" height="52" rx="2"/>
+          <text class="svg-sub t-ink" x="676" y="132" text-anchor="middle">Cita</text>
+          <text class="svg-sub t-muted" x="676" y="149" text-anchor="middle">agendada</text>
+
+          <path class="ret ret-wait" d="M 676 162 L 676 194 L 456 194 L 456 164" marker-end="url(#ar-wait)"/>
+          <text class="svg-edge t-wait" x="566" y="216" text-anchor="middle">inasistencia · repriorización · reagenda</text>
+
+          <!-- salida -->
+          <line class="flow" x1="742" y1="150" x2="790" y2="150"/>
+          <text class="svg-tag t-wait" x="766" y="141" text-anchor="middle">FECHA DE SALIDA</text>
+
+          <circle class="dot" cx="794" cy="150" r="4"/>
+          <path class="flow" d="M 794 150 L 794 72 L 836 72" marker-end="url(#ar)"/>
+          <path class="flow" d="M 794 150 L 836 150" marker-end="url(#ar)"/>
+          <path class="flow" d="M 794 150 L 794 228 L 836 228" marker-end="url(#ar)"/>
+          <text class="svg-edge t-muted" x="790" y="258" text-anchor="middle">evento de salida</text>
+
+          <rect class="b-ok" x="840" y="44" width="296" height="56" rx="3"/>
+          <text class="svg-title t-ok" x="856" y="68">Atención otorgada</text>
+          <text class="svg-sub t-muted" x="856" y="86">consulta, procedimiento o cirugía realizada</text>
+
+          <rect class="b-acc" x="840" y="122" width="296" height="56" rx="3"/>
+          <text class="svg-title t-acc" x="856" y="146">Resuelta sin atención en espera</text>
+          <text class="svg-sub t-muted" x="856" y="164">contrarreferencia, resolución remota, extrasistema</text>
+
+          <rect class="b-stop" x="840" y="200" width="296" height="56" rx="3"/>
+          <text class="svg-title t-stop" x="856" y="224">Cierre sin resolución</text>
+          <text class="svg-sub t-muted" x="856" y="242">fallecimiento, no ubicable, renuncia, duplicidad</text>
+
+          <!-- reloj -->
+          <path class="bracket" d="M 361 300 L 361 288 L 794 288 L 794 300"/>
+          <text class="svg-edge t-muted" x="578" y="318" text-anchor="middle">tiempo de espera = fecha de salida − fecha de entrada</text>
+
+          <!-- reingreso -->
+          <path class="ret ret-acc" d="M 1136 72 L 1150 72 L 1150 406 L 91 406 L 91 192" marker-end="url(#ar-acc)"/>
+          <text class="svg-edge t-acc" x="620" y="396" text-anchor="middle">la atención puede emitir una nueva SIC → episodio nuevo, reloj nuevo</text>
+
+          <!-- leyenda -->
+          <line class="flow" x1="16" y1="446" x2="46" y2="446"/>
+          <text class="svg-edge t-muted" x="54" y="450">trayecto del episodio</text>
+          <line class="key-dash" x1="222" y1="446" x2="252" y2="446"/>
+          <text class="svg-edge t-muted" x="260" y="450">retorno: el episodio no avanza o vuelve a empezar</text>
+        </svg>
+      </div>
+      <figcaption>El episodio existe solo entre las dos fechas marcadas. Lo anterior —emisión y pertinencia— todavía no cuenta como espera, y lo posterior a un cierre es un episodio distinto: por eso la devolución por pertinencia y el reingreso tras la atención se dibujan como retornos y no como avance. El ciclo interno de reagenda tampoco toca el reloj.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Las tres estaciones</h2>
+    <div class="stations">
+
+      <article class="station">
+        <p class="num">ESTACIÓN 01</p>
+        <h3>Ingreso</h3>
+        <p>La solicitud llega desde el origen y se evalúa antes de abrir el episodio. Es el único punto donde puede desaparecer sin dejar tiempo de espera acumulado.</p>
+        <ul class="fields">
+          <li>id_sic <span>identificador único</span></li>
+          <li>fecha_emision <span>en el origen</span></li>
+          <li>fecha_entrada <span>abre el reloj</span></li>
+          <li>prestacion_solicitada <span>codificada</span></li>
+          <li>sospecha_diagnostica <span>texto clínico</span></li>
+          <li>tipo_espera <span>consulta · proc. · cirugía</span></li>
+        </ul>
+        <p class="rule"><b>Regla de transición</b>Solo una solicitud aceptada por pertinencia ingresa al registro. Si se devuelve, se resuelve en el origen y no genera episodio.</p>
+      </article>
+
+      <article class="station station--espera">
+        <p class="num">ESTACIÓN 02</p>
+        <h3>Espera</h3>
+        <p>Estado único y persistente. Las gestiones internas —priorizar, contactar, agendar, reagendar— cambian los atributos del episodio, pero no lo cierran ni detienen el conteo de días.</p>
+        <ul class="fields">
+          <li>estado <span>activo</span></li>
+          <li>prioridad <span>revisable</span></li>
+          <li>fecha_agenda <span>puede repetirse</span></li>
+          <li>intentos_contacto <span>trazabilidad</span></li>
+          <li>dias_espera <span>calculado a hoy</span></li>
+        </ul>
+        <p class="rule"><b>Regla de transición</b>Ninguna gestión interna es un evento de salida. Una cita agendada, una inasistencia o un cambio de prioridad dejan el episodio abierto.</p>
+      </article>
+
+      <article class="station station--salida">
+        <p class="num">ESTACIÓN 03</p>
+        <h3>Salida</h3>
+        <p>Un evento único, fechado y con causal explícita. Cierra el episodio de forma irreversible: cualquier necesidad posterior requiere una solicitud nueva.</p>
+        <ul class="fields">
+          <li>fecha_salida <span>cierra el reloj</span></li>
+          <li>causal_egreso <span>lista cerrada</span></li>
+          <li>resuelve_necesidad <span>sí · no</span></li>
+          <li>lugar_resolucion <span>red · extrasistema</span></li>
+          <li>respaldo <span>registro clínico</span></li>
+        </ul>
+        <p class="rule"><b>Regla de transición</b>Sin causal y fecha no hay salida: el episodio sigue sumando días aunque la atención ya se haya realizado en la práctica.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Causales del evento de salida</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Causal</th>
+            <th scope="col">Tipo de cierre</th>
+            <th scope="col">Qué ocurrió con la necesidad</th>
+            <th scope="col">Dato mínimo exigible</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Atención otorgada en la red</td>
+            <td><span class="chip chip--ok">Efectivo</span></td>
+            <td>Resuelta: la prestación solicitada se realizó.</td>
+            <td class="dato">fecha_atencion + profesional</td>
+          </tr>
+          <tr>
+            <td>Atención por compra de servicios</td>
+            <td><span class="chip chip--ok">Efectivo</span></td>
+            <td>Resuelta fuera de la red propia, con financiamiento del sistema.</td>
+            <td class="dato">prestador + convenio</td>
+          </tr>
+          <tr>
+            <td>Resolución en el nivel de origen</td>
+            <td><span class="chip chip--acc">Alternativo</span></td>
+            <td>Resuelta sin llegar a la especialidad: telemedicina, consultoría o contrarreferencia.</td>
+            <td class="dato">informe de contrarreferencia</td>
+          </tr>
+          <tr>
+            <td>Atención en el extrasistema</td>
+            <td><span class="chip chip--acc">Alternativo</span></td>
+            <td>Resuelta por vía particular o por otro asegurador; el sistema deja de esperar.</td>
+            <td class="dato">verificación con el paciente</td>
+          </tr>
+          <tr>
+            <td>Renuncia o rechazo del paciente</td>
+            <td><span class="chip chip--stop">Sin resolución</span></td>
+            <td>Pendiente por decisión del paciente, ya sin demanda activa.</td>
+            <td class="dato">constancia registrada</td>
+          </tr>
+          <tr>
+            <td>Paciente no ubicable</td>
+            <td><span class="chip chip--stop">Sin resolución</span></td>
+            <td>Pendiente: es una falla de contacto, no una resolución clínica.</td>
+            <td class="dato">bitácora de intentos</td>
+          </tr>
+          <tr>
+            <td>Fallecimiento</td>
+            <td><span class="chip chip--stop">Sin resolución</span></td>
+            <td>Extinguida. El cierre es obligatorio y debe cruzarse con el registro civil.</td>
+            <td class="dato">fecha de defunción</td>
+          </tr>
+          <tr>
+            <td>Duplicidad o error de registro</td>
+            <td><span class="chip chip--stop">Depuración</span></td>
+            <td>Nunca existió como episodio válido; su tiempo acumulado no debe leerse como espera real.</td>
+            <td class="dato">id_sic vinculada</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Lo observado en el registro · 2025</h2>
+    <div class="observed">
+
+      <p class="unit-warn"><b>Advertencia de unidad de análisis:</b> las cifras provienen de un tabulado de 151.304 episodios de espera, pero los estados AT y NSP describen el desenlace de <b>una cita</b>, no el del episodio. Mientras no se confirme a qué cita corresponde el estado —la última, la primera, cualquiera—, los porcentajes de abajo se leen como distribución del último estado conocido, no como causales de egreso.</p>
+
+      <div>
+        <div class="meter" role="img" aria-label="Distribución del último estado conocido: 69,16 por ciento atención otorgada, que cierra el episodio; 12,03 por ciento inasistencia, que lo deja abierto; 18,81 por ciento sin desenlace registrado.">
+          <div class="seg--at"  style="width:69.16%">CIERRA · 69,16 %</div>
+          <div class="seg--nsp" style="width:12.03%">SIGUE ABIERTO · 12,03 %</div>
+          <div class="seg--na"  style="width:18.81%">SIN REGISTRO · 18,81 %</div>
+        </div>
+        <p class="meter-key" style="margin-top:10px"><span>AT · atención otorgada</span><span>NSP · inasistencia, el episodio no egresa</span><span>sin desenlace registrado al cierre del período</span></p>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Estado registrado</th>
+              <th scope="col" class="num">Casos</th>
+              <th scope="col" class="num">% universo</th>
+              <th scope="col" class="num">% con estado</th>
+              <th scope="col">Lectura en el modelo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Atención otorgada <span class="chip chip--ok">AT</span></td>
+              <td class="num">104.643</td>
+              <td class="num">69,16 %</td>
+              <td class="num">85,19 %</td>
+              <td>Evento de salida efectivo: cierra el episodio y resuelve la necesidad.</td>
+            </tr>
+            <tr>
+              <td>Defunción durante la espera <span class="fn">†</span></td>
+              <td class="num">457</td>
+              <td class="num">0,30 %</td>
+              <td class="num soft">cruzable</td>
+              <td>Evento de salida sin resolución. Fechable cruzando la nómina oficial de defunciones con la causal de egreso por fallecimiento.</td>
+            </tr>
+            <tr>
+              <td>Sin desenlace registrado</td>
+              <td class="num">28.464</td>
+              <td class="num">18,81 %</td>
+              <td class="num soft">—</td>
+              <td>No es un desenlace: mezcla episodios aún vigentes al cierre del período con salidas nunca registradas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <h3>La inasistencia no aparece en la tabla porque no es un evento de salida</h3>
+        <p>Los 18.197 casos con estado NSP (12,03 % del universo) no egresan: la evidencia de re-citación muestra que una inasistencia vuelve a generar una cita <b>para la misma interconsulta</b> dentro de una ventana de 180 días. El episodio sigue abierto, el reloj sigue corriendo y la agenda vuelve a consumirse — por eso en el diagrama la inasistencia es un ciclo interno y no una flecha de salida.</p>
+        <div class="stats">
+          <div class="stat"><b>18.197</b><span>casos con estado NSP</span></div>
+          <div class="stat"><b>≈ 1,2</b><span>cupos extra consumidos por cada NSP</span></div>
+          <div class="stat"><b>180 d</b><span>ventana de re-citación medida</span></div>
+        </div>
+        <p>El cupo perdido, entonces, no es uno sino algo más de dos: el que se vació y el que la re-citación vuelve a ocupar. Solo una regla explícita —cuántas inasistencias consecutivas cierran el episodio— convierte NSP en causal de egreso; sin esa regla, contarla como salida da de baja episodios que siguen demandando atención.</p>
+      </div>
+
+      <ul class="edge edge--data">
+        <li><span class="fn">†</span> <b>La defunción no suma con las demás filas.</b> Los 457 casos pueden estar dentro de cualquiera de los otros estados; agregarlos al total duplicaría episodios. El procedimiento de cruce existe y es el mismo que se usa para descartar citas posteriores a la fecha de defunción.</li>
+        <li><b>El 18,81 % sin desenlace es la cifra que decide la validez del resto.</b> Censura legítima y subregistro se ven idénticos en el dato, y solo el segundo infla el stock y el tiempo de espera.</li>
+        <li><b>Faltan las causales alternativas del catálogo.</b> Resolución en el nivel de origen, compra de servicios, extrasistema, renuncia y duplicidad no aparecen: o no se registran, o quedaron colapsadas dentro del bloque sin desenlace.</li>
+        <li><b>Urgencia y hospitalización no son desenlaces.</b> Los 20.244 episodios con urgencia y los 11.388 con hospitalización ocurren durante la espera; el paciente sigue en el registro.</li>
+        <li><b>No mezclar con universos depurados de citas.</b> Las bases de análisis de inasistencia filtran a consulta nueva presencial con médico y excluyen GES y lista de espera quirúrgica, de modo que sus totales no son comparables con los 151.304 episodios de este tabulado.</li>
+      </ul>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>El reloj y sus casos borde</h2>
+    <div class="clock">
+      <div class="formula">
+        <code>
+          dias_espera&nbsp;&nbsp; = <em>fecha_salida</em> − <em>fecha_entrada</em><br>
+          stock(t)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = entradas(≤ t) − salidas(≤ t)<br>
+          resolutividad = salidas efectivas ÷ salidas totales
+        </code>
+        <p>Separar las salidas efectivas de los cierres sin resolución es lo que impide confundir depurar el registro con atender pacientes: ambas cosas bajan el stock, solo una baja la necesidad.</p>
+      </div>
+      <ul class="edge">
+        <li><b>Inasistencia a la cita.</b> No cierra el episodio: el paciente sigue en espera y los días se siguen contando desde la fecha de entrada original.</li>
+        <li><b>Cambio de prestación o especialidad.</b> Si cambia la necesidad, corresponde cerrar el episodio y abrir uno nuevo; si solo se corrige la codificación, el episodio y su fecha se conservan.</li>
+        <li><b>Reingreso tras la atención.</b> Un control derivado de la atención otorgada es un episodio nuevo, con reloj nuevo. Arrastrar la fecha antigua infla el tiempo de espera.</li>
+        <li><b>Cierre retroactivo.</b> Si la atención ocurrió antes de que se registrara la salida, la fecha válida es la de la atención, no la del trámite administrativo.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="note">Alcance: modelo conceptual de estados y transiciones, construido sobre la nomenclatura habitual de solicitud de interconsulta y registro de lista de espera. Las causales de egreso y los campos mínimos deben ajustarse al catálogo oficial vigente de la institución antes de implementarlo.</p>
+
+</div>
