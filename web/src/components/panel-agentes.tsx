@@ -1,6 +1,7 @@
 import { Chip } from "@/components/ui/chip";
 import { Semaforo, ETIQUETA_RIESGO } from "@/components/ui/semaforo";
-import { DIAS_GES_POR_VENCER, DIAS_SIN_MOVIMIENTO } from "@/lib/dominio/tipos";
+import { esperaLegible } from "@/lib/dominio/espera";
+import { DIAS_ESPERA_CRITICA, DIAS_SIN_MOVIMIENTO } from "@/lib/dominio/tipos";
 import type { Episodio } from "@/lib/api/contrato";
 
 /**
@@ -10,12 +11,8 @@ import type { Episodio } from "@/lib/api/contrato";
 function razonesDelNivel(item: Episodio): string[] {
   const lista: string[] = [];
 
-  if (item.ges.aplica && item.ges.vencido) {
-    lista.push(`El plazo GES de ${item.ges.plazo} días ya venció.`);
-  } else if (item.ges.aplica && (item.ges.plazo ?? 0) - (item.ges.diaActual ?? 0) <= DIAS_GES_POR_VENCER) {
-    lista.push(
-      `Quedan ${(item.ges.plazo ?? 0) - (item.ges.diaActual ?? 0)} días del plazo GES de ${item.ges.plazo}.`,
-    );
+  if (item.diasEspera > DIAS_ESPERA_CRITICA) {
+    lista.push(`Lleva ${esperaLegible(item.diasEspera)} en espera, sobre el umbral crítico.`);
   }
 
   if (item.diasSinMovimiento > DIAS_SIN_MOVIMIENTO) {
@@ -88,7 +85,7 @@ export function PanelAgentes({ item }: { item: Episodio | null }) {
         razones={
           nivel.length > 0
             ? nivel
-            : ["En plazo y con movimiento reciente: nada elevó el nivel de este caso."]
+            : ["Espera dentro del umbral y con movimiento reciente: nada elevó el nivel de este caso."]
         }
       />
 

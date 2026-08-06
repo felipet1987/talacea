@@ -16,12 +16,9 @@ const VERDE: Episodio = {
   establecimiento: "Hospital Regional",
   fechaIngreso: "2026-06-11",
   fechaUltimoMovimiento: "2026-08-01",
-  esGes: false,
-  plazoGesDias: null,
   diasEspera: 55,
   diasSinMovimiento: 4,
   riesgo: "verde",
-  ges: { aplica: false, diaActual: null, plazo: null, vencido: false },
   estadoRuta: "derivacion",
   cerrado: false,
 };

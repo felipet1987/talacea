@@ -42,11 +42,6 @@ export function FilaEpisodio({
           esperaLegible(item.diasEspera)
         )}
       </Celda>
-      <Celda className="text-xs">
-        {item.ges.aplica
-          ? `GES · día ${item.ges.diaActual} de ${item.ges.plazo}`
-          : "No GES"}
-      </Celda>
       {accion !== undefined && <Celda className="text-xs">{accion}</Celda>}
     </Fila>
   );

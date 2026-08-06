@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Boton } from "@/components/ui/boton";
 import { Chip } from "@/components/ui/chip";
 import { Semaforo } from "@/components/ui/semaforo";
+import { esperaLegible } from "@/lib/dominio/espera";
 import type { ItemColaPendiente } from "@/lib/store/consultas";
 
 export function TarjetaPropuesta({ item }: { item: ItemColaPendiente }) {
@@ -62,9 +63,8 @@ export function TarjetaPropuesta({ item }: { item: ItemColaPendiente }) {
         <Semaforo riesgo={item.riesgo} />
         <span className="font-medium">{item.paciente.nombre}</span>
         <span className="text-xs opacity-60">
-          {item.ges.aplica
-            ? `GES · día ${item.ges.diaActual} de ${item.ges.plazo}`
-            : `sin movimiento ${item.diasSinMovimiento} días`}
+          {esperaLegible(item.diasEspera)} en espera · sin movimiento{" "}
+          {item.diasSinMovimiento} días
         </span>
         <span className="ml-auto text-xs opacity-60">{item.episodio.especialidad}</span>
       </header>

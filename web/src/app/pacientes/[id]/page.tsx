@@ -27,7 +27,6 @@ export default async function PacientePage({
     riesgo,
     diasEspera,
     diasSinMovimiento,
-    ges,
     cobertura,
     propuestas,
     cerrado,
@@ -52,11 +51,6 @@ export default async function PacientePage({
         <div className="ml-auto flex flex-wrap gap-1.5">
           <Chip>{episodio.especialidad}</Chip>
           <Chip>{episodio.establecimiento}</Chip>
-          {ges.aplica && (
-            <Chip tono={ges.vencido ? "rojo" : "ambar"}>
-              GES · día {ges.diaActual} de {ges.plazo}
-            </Chip>
-          )}
           {cerrado ? (
             <>
               <Chip tono="verde">Egresado</Chip>

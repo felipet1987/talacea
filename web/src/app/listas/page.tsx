@@ -57,7 +57,7 @@ export default async function ListasPage({
         </div>
 
         <Tabla
-          encabezados={["Nivel", "Paciente", "Especialidad", "Espera", "Plazo", "Por qué"]}
+          encabezados={["Nivel", "Paciente", "Especialidad", "Espera", "Por qué"]}
         >
           {items.map((item) => (
             <FilaEpisodio
