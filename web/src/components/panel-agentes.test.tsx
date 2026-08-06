@@ -48,14 +48,26 @@ describe("PanelAgentes", () => {
     expect(screen.getByText(/ámbar/i)).toBeInTheDocument();
   });
 
-  it("señala aparte la espera de más de medio año", () => {
+  it("no repite la espera como señal aparte: la espera mueve el nivel", () => {
     render(<PanelAgentes item={AMBAR} />);
-    expect(screen.getByText(/324 días en lista/i)).toBeInTheDocument();
+    expect(screen.queryByText(/en lista/i)).not.toBeInTheDocument();
   });
 
   it("marca el episodio egresado como fuera de espera", () => {
     render(<PanelAgentes item={{ ...VERDE, cerrado: true }} />);
     expect(screen.getByText(/dejó de estar en espera/i)).toBeInTheDocument();
+  });
+
+  it("no le atribuye espera crítica a un caso que ya egresó", () => {
+    // Un egresado sigue acumulando días desde su ingreso, pero es verde: el
+    // panel no puede explicar un nivel que el criterio no le dio.
+    render(
+      <PanelAgentes
+        item={{ ...VERDE, diasEspera: 2190, diasSinMovimiento: 90, cerrado: true }}
+      />,
+    );
+    expect(screen.queryByText(/umbral crítico/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/nada elevó el nivel/i)).toBeInTheDocument();
   });
 
   it("remite a la ficha para la trazabilidad, que no viaja en las listas", () => {

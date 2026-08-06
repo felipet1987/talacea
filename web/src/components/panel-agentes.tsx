@@ -11,6 +11,10 @@ import type { Episodio } from "@/lib/api/contrato";
 function razonesDelNivel(item: Episodio): string[] {
   const lista: string[] = [];
 
+  // Un episodio egresado es verde pase lo que pase: `clasificarRiesgo` corta
+  // antes de mirar la espera, y este panel tiene que cortar en el mismo punto.
+  if (item.cerrado) return lista;
+
   if (item.diasEspera > DIAS_ESPERA_CRITICA) {
     lista.push(`Lleva ${esperaLegible(item.diasEspera)} en espera, sobre el umbral crítico.`);
   }
@@ -35,9 +39,6 @@ function otrasSenales(item: Episodio): string[] {
 
   if (item.cerrado) {
     lista.push("El episodio ya egresó: dejó de estar en espera.");
-  }
-  if (item.diasEspera > 180) {
-    lista.push(`Lleva ${item.diasEspera} días en lista, más de medio año.`);
   }
 
   return lista;
