@@ -6,7 +6,6 @@
  * eso ninguna columna `id` lleva `defaultRandom()`.
  */
 import {
-  boolean,
   date,
   doublePrecision,
   index,
@@ -82,8 +81,6 @@ export const episodio = pgTable(
     especialidad: varchar("especialidad", { length: 200 }).notNull(),
     establecimiento: varchar("establecimiento", { length: 150 }).notNull(),
     fechaIngreso: date("fecha_ingreso").notNull(),
-    esGes: boolean("es_ges").notNull(),
-    plazoGesDias: integer("plazo_ges_dias"),
     fechaUltimoMovimiento: date("fecha_ultimo_movimiento").notNull(),
     estadoRuta: varchar("estado_ruta", { length: 50 }).notNull(),
 

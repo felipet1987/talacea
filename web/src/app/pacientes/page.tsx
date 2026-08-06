@@ -11,7 +11,7 @@ export default async function PacientesPage() {
       <h1 className="text-lg font-semibold">Pacientes · {episodios.length}</h1>
 
       <Tarjeta>
-        <Tabla encabezados={["Nivel", "Paciente", "Especialidad", "Espera", "Plazo"]}>
+        <Tabla encabezados={["Nivel", "Paciente", "Especialidad", "Espera"]}>
           {episodios.map((episodio) => (
             <FilaEpisodio key={episodio.id} item={episodio} />
           ))}

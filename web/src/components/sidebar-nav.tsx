@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { MedidorPlazo } from "@/components/medidor-plazo";
 import type { ResumenNavegacion } from "@/lib/store/consultas";
 
 interface Enlace {
@@ -86,16 +85,13 @@ const GRUPOS: Array<{ titulo: string | null; enlaces: Enlace[] }> = [
   },
   {
     titulo: "Gestión",
-    enlaces: [
-      { href: "/reportes", etiqueta: "Reportes GES" },
-      { href: "/reglas", etiqueta: "Reglas de priorización" },
-    ],
+    enlaces: [{ href: "/reglas", etiqueta: "Reglas de priorización" }],
   },
 ];
 
 function esActivo(href: string, ruta: string): boolean {
   // Se compara contra el segmento completo: `startsWith` a secas haría que
-  // /reportes-anexo marcara activo el enlace de /reportes.
+  // /reglas-anexo marcara activo el enlace de /reglas.
   if (href === "/") return ruta === "/";
   return ruta === href || ruta.startsWith(`${href}/`);
 }
@@ -170,10 +166,6 @@ export function SidebarNav({ resumen }: { resumen: ResumenNavegacion }) {
         >
           {abierto ? "Cerrar" : "Secciones"}
         </button>
-      </div>
-
-      <div className="mt-3">
-        <MedidorPlazo resumen={resumen} />
       </div>
 
       <div id="secciones" className={abierto ? "block" : "hidden md:block"}>

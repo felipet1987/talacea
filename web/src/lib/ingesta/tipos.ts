@@ -55,8 +55,6 @@ export interface EpisodioNormalizado {
   establecimiento: string;
   fechaIngreso: string;
   fechaUltimoMovimiento: string;
-  esGes: boolean;
-  plazoGesDias: number | null;
   estadoRuta: string;
   codigoDiagnostico: string | null;
   diagnostico: string | null;

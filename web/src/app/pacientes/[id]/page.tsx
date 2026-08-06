@@ -6,6 +6,7 @@ import { TimelineTrazabilidad } from "@/components/timeline-trazabilidad";
 import { Chip } from "@/components/ui/chip";
 import { Semaforo } from "@/components/ui/semaforo";
 import { Tarjeta } from "@/components/ui/tarjeta";
+import { esperaLegible } from "@/lib/dominio/espera";
 import { formatearRut } from "@/lib/dominio/rut";
 import { fechaCorta } from "@/lib/fecha";
 import { porcentaje } from "@/lib/numero";
@@ -27,7 +28,6 @@ export default async function PacientePage({
     riesgo,
     diasEspera,
     diasSinMovimiento,
-    ges,
     cobertura,
     propuestas,
     cerrado,
@@ -52,18 +52,13 @@ export default async function PacientePage({
         <div className="ml-auto flex flex-wrap gap-1.5">
           <Chip>{episodio.especialidad}</Chip>
           <Chip>{episodio.establecimiento}</Chip>
-          {ges.aplica && (
-            <Chip tono={ges.vencido ? "rojo" : "ambar"}>
-              GES · día {ges.diaActual} de {ges.plazo}
-            </Chip>
-          )}
           {cerrado ? (
             <>
               <Chip tono="verde">Egresado</Chip>
-              <Chip>{diasEspera} días en total</Chip>
+              <Chip>{esperaLegible(diasEspera)} en total</Chip>
             </>
           ) : (
-            <Chip>{diasEspera} días de espera</Chip>
+            <Chip>{esperaLegible(diasEspera)} de espera</Chip>
           )}
         </div>
       </header>

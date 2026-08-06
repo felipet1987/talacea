@@ -6,11 +6,11 @@
 # volcado quitando lo que no describe la estructura.
 set -euo pipefail
 
-# El contenedor de Postgres lo levanta el compose de api/, asi que ese es el
-# proyecto de Docker al que pertenece. Apuntar al docker-compose.yml copiado en
-# este repositorio seria otro proyecto y no encontraria el contenedor. La copia
-# local pasa a mandar recien en la fase 6, cuando se borra api/.
-COMPOSE="docker compose -f /Users/muruna/Documents/talacea/api/docker-compose.yml"
+# El compose de api/ ya no esta en el repositorio, asi que la copia local es la
+# unica que queda: se resuelve relativa al propio script y no por ruta absoluta,
+# que dependia del directorio personal de quien lo escribio.
+RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
+COMPOSE="docker compose -f $RAIZ/docker-compose.yml"
 CANDIDATA=talacea_drizzle
 
 # talacea_drizzle es una base descartable solo para esta comparacion. Se

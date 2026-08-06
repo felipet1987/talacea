@@ -8,6 +8,13 @@
       "when": 1785975460883,
       "tag": "0000_next_hobgoblin",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1785989872979,
+      "tag": "0001_eliminar_columnas_ges",
+      "breakpoints": true
     }
   ]
 }

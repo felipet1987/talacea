@@ -16,8 +16,6 @@ export type EstadoPropuesta = "pendiente" | "aprobada" | "rechazada";
 export type NombreAgente = "contralor" | "recolector";
 export type EstadoIncidencia = "abierta" | "resuelta";
 
-/** Umbral, en días, bajo el cual un episodio GES por vencer se considera rojo. */
-export const DIAS_GES_POR_VENCER = 5;
 /** Umbral, en días, sobre el cual un episodio sin movimiento se considera ámbar. */
 export const DIAS_SIN_MOVIMIENTO = 30;
 
@@ -75,9 +73,6 @@ export interface Episodio {
   establecimiento: string;
   fechaIngreso: string;
   fechaUltimoMovimiento: string;
-  esGes: boolean;
-  /** Plazo GES en días. `null` cuando el episodio no es GES. */
-  plazoGesDias: number | null;
   hitos: Hito[];
 }
 
@@ -116,14 +111,6 @@ export interface Incidencia {
   episodioId: string;
   motivo: string;
   estado: EstadoIncidencia;
-}
-
-export interface EstadoGes {
-  aplica: boolean;
-  /** Día actual dentro del plazo GES. `0` si no aplica. */
-  diaActual: number;
-  plazo: number;
-  vencido: boolean;
 }
 
 export type DecisionInterconsulta = "aceptada" | "rechazada" | "escalada";
@@ -198,10 +185,6 @@ export interface Interconsulta {
   /**
    * Datos del episodio que se creará al aceptar. Viven aquí porque sin ellos
    * no se puede construir un `Episodio` válido en ese momento.
-   *
-   * No hay `plazoGesDias`: el episodio nace sin plazo GES y se asigna después.
-   * Declararlo aquí sería inventar un dato normativo que la interconsulta no
-   * trae de ninguna fuente.
    */
   especialidad: string;
   establecimiento: string;

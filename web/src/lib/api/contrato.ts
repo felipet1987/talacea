@@ -22,14 +22,6 @@ export const esquemaPaciente = z.object({
   prevision: z.string().nullable(),
 });
 
-export const esquemaEstadoGes = z.object({
-  aplica: z.boolean(),
-  /** `null` cuando el episodio no es GES. Nunca `0`: el día 0 es válido. */
-  diaActual: z.number().nullable(),
-  plazo: z.number().nullable(),
-  vencido: z.boolean(),
-});
-
 export const esquemaEpisodio = z.object({
   id: z.string(),
   paciente: esquemaPaciente,
@@ -37,12 +29,9 @@ export const esquemaEpisodio = z.object({
   establecimiento: z.string(),
   fechaIngreso: z.string(),
   fechaUltimoMovimiento: z.string(),
-  esGes: z.boolean(),
-  plazoGesDias: z.number().nullable(),
   diasEspera: z.number(),
   diasSinMovimiento: z.number(),
   riesgo: esquemaRiesgo,
-  ges: esquemaEstadoGes,
   estadoRuta: z.string(),
   /** Derivado de `estadoRuta`: un episodio egresado ya no espera. */
   cerrado: z.boolean(),
@@ -112,7 +101,6 @@ export const esquemaPuntoFlujo = z.object({
 
 export const esquemaMetricas = z.object({
   enEspera: z.number(),
-  fueraDePlazo: z.number(),
   sinMovimiento: z.number(),
   /** Porcentaje promedio de cobertura, no un conteo. */
   trazabilidadOk: z.number(),
@@ -151,7 +139,6 @@ export const esquemaIncidencia = z.object({
 
 export type Riesgo = z.infer<typeof esquemaRiesgo>;
 export type Paciente = z.infer<typeof esquemaPaciente>;
-export type EstadoGes = z.infer<typeof esquemaEstadoGes>;
 export type Episodio = z.infer<typeof esquemaEpisodio>;
 export type Cobertura = z.infer<typeof esquemaCobertura>;
 export type Propuesta = z.infer<typeof esquemaPropuesta>;

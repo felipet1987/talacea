@@ -15,8 +15,6 @@ const ITEM: ItemColaPendiente = {
     establecimiento: "Hospital A",
     fechaIngreso: "2026-06-08",
     fechaUltimoMovimiento: "2026-06-24",
-    esGes: true,
-    plazoGesDias: 60,
     hitos: [],
   },
   paciente: {
@@ -29,12 +27,11 @@ const ITEM: ItemColaPendiente = {
   riesgo: "rojo",
   diasEspera: 58,
   diasSinMovimiento: 42,
-  ges: { aplica: true, diaActual: 58, plazo: 60, vencido: false },
   propuesta: {
     id: "prop-1",
     episodioId: "epi-1",
     agente: "contralor",
-    motivo: "GES en día 58 de 60 y sin hora agendada",
+    motivo: "58 días de espera y sin hora agendada",
     accionPropuesta: "Agendar en Hospital B",
     accionAprobada: null,
     estado: "pendiente",
@@ -51,7 +48,8 @@ describe("TarjetaPropuesta", () => {
   it("muestra el motivo y la acción propuesta por el agente", () => {
     render(<TarjetaPropuesta item={ITEM} />);
     // Se busca por un fragmento exclusivo del motivo: el encabezado de la
-    // tarjeta también muestra "día 58 de 60" y la coincidencia sería ambigua.
+    // tarjeta también muestra la espera acumulada y la coincidencia sería
+    // ambigua con un texto menos específico.
     expect(screen.getByText(/sin hora agendada/i)).toBeInTheDocument();
     expect(screen.getByText(/agendar en hospital b/i)).toBeInTheDocument();
   });

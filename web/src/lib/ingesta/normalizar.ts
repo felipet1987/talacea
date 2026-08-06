@@ -123,9 +123,6 @@ export function normalizar(fila: FilaMaestra): Normalizado | FilaInvalida {
     establecimiento: (fila.establecimientoOrigen ?? "").trim(),
     fechaIngreso: fila.fechaIngresoLista,
     fechaUltimoMovimiento: ultimoMovimiento,
-    esGes: (fila.ges ?? "").trim().toUpperCase() === "S",
-    // La maestra no reporta plazo GES: no se inventa uno.
-    plazoGesDias: null,
     estadoRuta: hitos[hitos.length - 1].tipo,
     codigoDiagnostico: fila.codigoDiagnostico,
     diagnostico: fila.diagnostico,

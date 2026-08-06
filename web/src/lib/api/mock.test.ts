@@ -60,26 +60,6 @@ describe("los datos mock respetan el contrato", () => {
 });
 
 describe("la traducción del dominio al contrato", () => {
-  it("nulifica los campos GES cuando el episodio no es GES", async () => {
-    const noGes = (await obtenerPacientes()).filter((e) => !e.ges.aplica);
-    expect(noGes.length).toBeGreaterThan(0);
-    // El dominio rellena con 0; el contrato exige null, porque el día 0 de un
-    // plazo GES es un valor legítimo y confundirlos falsearía un vencimiento.
-    for (const episodio of noGes) {
-      expect(episodio.ges.diaActual).toBeNull();
-      expect(episodio.ges.plazo).toBeNull();
-    }
-  });
-
-  it("conserva el día GES cuando sí aplica", async () => {
-    const conGes = (await obtenerPacientes()).filter((e) => e.ges.aplica);
-    expect(conGes.length).toBeGreaterThan(0);
-    for (const episodio of conGes) {
-      expect(typeof episodio.ges.diaActual).toBe("number");
-      expect(typeof episodio.ges.plazo).toBe("number");
-    }
-  });
-
   it("publica el RUT canónico, con dígito verificador y sin separadores", async () => {
     for (const { paciente } of await obtenerPacientes()) {
       expect(paciente.rut).toMatch(/^\d+[\dK]$/);

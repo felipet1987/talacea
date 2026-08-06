@@ -69,8 +69,6 @@ interface PlantillaEpisodio {
   especialidad: string;
   diasIngreso: number;
   diasUltimoMovimiento: number;
-  esGes: boolean;
-  plazoGesDias: number | null;
   /** Hitos alcanzados, con las fuentes que los respaldan. */
   hitos: Array<{
     tipo: TipoHito;
@@ -86,11 +84,9 @@ const PLANTILLAS: PlantillaEpisodio[] = [
   {
     especialidad: "Traumatología",
     // Espera de más de dos años: con el umbral en 365 días, el seed necesita
-    // casos críticos por espera y no por un plazo GES que ya no existe.
+    // casos críticos por espera acumulada y no por un plazo normativo que ya no existe.
     diasIngreso: 820,
     diasUltimoMovimiento: 42,
-    esGes: true,
-    plazoGesDias: 60,
     hitos: [
       { tipo: "derivacion", diasAtras: 820, fuentes: ["SIGTE", "HIS"] },
       { tipo: "priorizacion", diasAtras: 800, fuentes: ["SIGTE"] },
@@ -101,11 +97,9 @@ const PLANTILLAS: PlantillaEpisodio[] = [
   {
     especialidad: "Neurocirugía",
     // Espera de más de dos años: con el umbral en 365 días, el seed necesita
-    // casos críticos por espera y no por un plazo GES que ya no existe.
+    // casos críticos por espera acumulada y no por un plazo normativo que ya no existe.
     diasIngreso: 1100,
     diasUltimoMovimiento: 12,
-    esGes: true,
-    plazoGesDias: 90,
     hitos: [
       { tipo: "derivacion", diasAtras: 1100, fuentes: ["HIS", "SIGTE"] },
       { tipo: "priorizacion", diasAtras: 1080, fuentes: ["HIS"] },
@@ -118,13 +112,12 @@ const PLANTILLAS: PlantillaEpisodio[] = [
       },
     ],
   },
-  // Rojo: GES de urgencia oncológica.
+  // Verde: urgencia oncológica sin agendamiento, pero recién derivada. El
+  // criterio mira la espera acumulada, no la gravedad clínica del caso.
   {
     especialidad: "Hematología",
     diasIngreso: 27,
     diasUltimoMovimiento: 5,
-    esGes: true,
-    plazoGesDias: 30,
     hitos: [
       { tipo: "derivacion", diasAtras: 27, fuentes: ["HIS"] },
       { tipo: "priorizacion", diasAtras: 20, fuentes: ["HIS", "SIGTE"] },
@@ -135,35 +128,29 @@ const PLANTILLAS: PlantillaEpisodio[] = [
     especialidad: "Oftalmología",
     diasIngreso: 210,
     diasUltimoMovimiento: 42,
-    esGes: false,
-    plazoGesDias: null,
     hitos: [
       { tipo: "derivacion", diasAtras: 210, fuentes: ["SIGTE"] },
       { tipo: "priorizacion", diasAtras: 190, fuentes: ["SIGTE", "HIS"] },
       { tipo: "agendamiento", diasAtras: 42, fuentes: ["EXCEL_SOME"] },
     ],
   },
-  // Ámbar: espera muy larga, un solo respaldo documental.
+  // Rojo: espera muy larga, con un solo respaldo documental.
   {
     especialidad: "Urología",
     // Seis años de espera: la disparidad entre especialidades es el fenómeno
     // que el tablero existe para hacer visible, y con 480 días no se veía.
     diasIngreso: 2190,
     diasUltimoMovimiento: 65,
-    esGes: false,
-    plazoGesDias: null,
     hitos: [
       { tipo: "derivacion", diasAtras: 2190, fuentes: ["PDF"] },
       { tipo: "priorizacion", diasAtras: 2100, fuentes: ["SIGTE"] },
     ],
   },
-  // Ámbar: duplicado detectado.
+  // Rojo: espera muy larga, con duplicado detectado.
   {
     especialidad: "Cirugía General",
     diasIngreso: 1460,
     diasUltimoMovimiento: 38,
-    esGes: false,
-    plazoGesDias: null,
     hitos: [
       { tipo: "derivacion", diasAtras: 1460, fuentes: ["HIS", "EXCEL_SOME"] },
       { tipo: "priorizacion", diasAtras: 1400, fuentes: ["HIS"] },
@@ -174,8 +161,6 @@ const PLANTILLAS: PlantillaEpisodio[] = [
     especialidad: "Cardiología",
     diasIngreso: 18,
     diasUltimoMovimiento: 3,
-    esGes: true,
-    plazoGesDias: 120,
     hitos: [
       { tipo: "derivacion", diasAtras: 18, fuentes: ["HIS", "SIGTE"] },
       { tipo: "priorizacion", diasAtras: 10, fuentes: ["SIGTE"] },
@@ -187,8 +172,6 @@ const PLANTILLAS: PlantillaEpisodio[] = [
     especialidad: "Nefrología",
     diasIngreso: 140,
     diasUltimoMovimiento: 6,
-    esGes: false,
-    plazoGesDias: null,
     hitos: [
       { tipo: "derivacion", diasAtras: 140, fuentes: ["HIS", "SIGTE"] },
       { tipo: "priorizacion", diasAtras: 120, fuentes: ["SIGTE"] },
@@ -202,21 +185,17 @@ const PLANTILLAS: PlantillaEpisodio[] = [
     especialidad: "Oftalmología",
     diasIngreso: 55,
     diasUltimoMovimiento: 9,
-    esGes: false,
-    plazoGesDias: null,
     hitos: [
       { tipo: "derivacion", diasAtras: 55, fuentes: ["SIGTE"] },
       { tipo: "priorizacion", diasAtras: 40, fuentes: ["SIGTE", "HIS"] },
       { tipo: "agendamiento", diasAtras: 9, fuentes: ["EXCEL_SOME"] },
     ],
   },
-  // Verde: traumatología en plazo holgado.
+  // Verde: traumatología recién ingresada y con movimiento.
   {
     especialidad: "Traumatología",
     diasIngreso: 30,
     diasUltimoMovimiento: 4,
-    esGes: false,
-    plazoGesDias: null,
     hitos: [
       { tipo: "derivacion", diasAtras: 30, fuentes: ["HIS"] },
       { tipo: "priorizacion", diasAtras: 12, fuentes: ["HIS", "SIGTE"] },
@@ -227,20 +206,16 @@ const PLANTILLAS: PlantillaEpisodio[] = [
     especialidad: "Cirugía Vascular",
     diasIngreso: 260,
     diasUltimoMovimiento: 50,
-    esGes: false,
-    plazoGesDias: null,
     hitos: [
       { tipo: "derivacion", diasAtras: 260, fuentes: ["PDF"] },
       { tipo: "priorizacion", diasAtras: null, fuentes: [] },
     ],
   },
-  // Rojo: GES obstétrico a cuatro días.
+  // Verde: urgencia obstétrica sin agendamiento, pero recién derivada.
   {
     especialidad: "Obstetricia",
     diasIngreso: 26,
     diasUltimoMovimiento: 8,
-    esGes: true,
-    plazoGesDias: 30,
     hitos: [
       { tipo: "derivacion", diasAtras: 26, fuentes: ["HIS", "SIGTE"] },
       { tipo: "priorizacion", diasAtras: 22, fuentes: ["HIS"] },
@@ -256,12 +231,12 @@ const PROPUESTAS_PENDIENTES: Array<{
 }> = [
   { indice: 0, motivo: "Más de dos años de espera y sin hora agendada", accion: "Agendar en Hospital B · asignar a médico responsable" },
   { indice: 1, motivo: "Espera sobre el umbral crítico y fechas inconsistentes entre HIS y SOME", accion: "Escalar a jefatura de servicio · resolver discrepancia de fecha" },
-  { indice: 2, motivo: "GES oncológico en día 27 de 30", accion: "Agendar dentro de la semana en Hospital Regional" },
+  { indice: 2, motivo: "Urgencia oncológica sin agendamiento a los 27 días de espera", accion: "Agendar dentro de la semana en Hospital Regional" },
   { indice: 3, motivo: "42 días sin movimiento tras el agendamiento", accion: "Confirmar hora con el paciente · registrar contacto" },
-  { indice: 4, motivo: "480 días de espera con un solo respaldo documental", accion: "Solicitar antecedentes al establecimiento de origen" },
-  { indice: 5, motivo: "330 días de espera sin gestión registrada desde la priorización", accion: "Reevaluar prioridad con el equipo quirúrgico" },
+  { indice: 4, motivo: "Seis años de espera con un solo respaldo documental", accion: "Solicitar antecedentes al establecimiento de origen" },
+  { indice: 5, motivo: "Cuatro años de espera sin gestión registrada desde la priorización", accion: "Reevaluar prioridad con el equipo quirúrgico" },
   { indice: 10, motivo: "Informe en PDF ilegible: la priorización no se pudo registrar", accion: "Solicitar reenvío del informe · priorizar manualmente" },
-  { indice: 11, motivo: "GES obstétrico en día 26 de 30", accion: "Agendar control con matrona esta semana" },
+  { indice: 11, motivo: "Urgencia obstétrica sin agendamiento a los 26 días de espera", accion: "Agendar control con matrona esta semana" },
 ];
 
 /** Propuestas ya resueltas, para que el registro de auditoría no nazca vacío. */
@@ -490,8 +465,6 @@ export function crearSeed(hoy: Date): DatosSeed {
       establecimiento: ESTABLECIMIENTOS[i % ESTABLECIMIENTOS.length],
       fechaIngreso: fechaRelativa(hoy, -plantilla.diasIngreso),
       fechaUltimoMovimiento: fechaRelativa(hoy, -plantilla.diasUltimoMovimiento),
-      esGes: plantilla.esGes,
-      plazoGesDias: plantilla.plazoGesDias,
       hitos,
     };
   });

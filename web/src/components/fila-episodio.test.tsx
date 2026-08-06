@@ -23,12 +23,9 @@ const ITEM: Episodio = {
   establecimiento: "Hospital Regional",
   fechaIngreso: "2026-03-18",
   fechaUltimoMovimiento: "2026-07-30",
-  esGes: false,
-  plazoGesDias: null,
   diasEspera: 140,
   diasSinMovimiento: 6,
   riesgo: "verde",
-  ges: { aplica: false, diaActual: null, plazo: null, vencido: false },
   estadoRuta: "en_espera",
   cerrado: false,
 };
@@ -64,14 +61,14 @@ describe("FilaEpisodio", () => {
 
   it("no agrega ninguna celda extra cuando no se pasa una acción", () => {
     pintar(ITEM);
-    expect(screen.getAllByRole("cell")).toHaveLength(5);
+    expect(screen.getAllByRole("cell")).toHaveLength(4);
   });
 
   it("agrega una celda al final con la acción recibida", () => {
     pintar(ITEM, <a href="/listas?caso=epi-8">¿por qué?</a>);
     const celdas = screen.getAllByRole("cell");
-    expect(celdas).toHaveLength(6);
-    expect(celdas[5]).toHaveTextContent("¿por qué?");
+    expect(celdas).toHaveLength(5);
+    expect(celdas[4]).toHaveTextContent("¿por qué?");
   });
 
   it("una espera de años no se escribe en días", () => {

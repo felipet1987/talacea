@@ -11,13 +11,6 @@ const RESUMEN: ResumenNavegacion = {
   pendientes: 8,
   porRiesgo: { rojo: 4, ambar: 3, verde: 1 },
   incidencias: 5,
-  masApremiante: {
-    especialidad: "Traumatología",
-    diaActual: 58,
-    plazo: 60,
-    diasSinMovimiento: 42,
-    esGes: true,
-  },
   interconsultasPendientes: 4,
   interconsultasUrgentes: 2,
 };
@@ -80,35 +73,6 @@ describe("SidebarNav", () => {
     render(<SidebarNav resumen={RESUMEN} />);
     const activo = screen.getByRole("link", { name: /^pacientes/i });
     expect(activo).toHaveAttribute("aria-current", "page");
-  });
-
-  it("el medidor describe la cola para quien no ve el color", () => {
-    render(<SidebarNav resumen={RESUMEN} />);
-    expect(
-      screen.getByRole("img", { name: /4 en rojo, 3 en ámbar, 1 en verde/i }),
-    ).toBeInTheDocument();
-  });
-
-  it("el medidor rotula el caso con menos margen", () => {
-    render(<SidebarNav resumen={RESUMEN} />);
-    expect(screen.getByText(/Traumatología, día 58 de 60/)).toBeInTheDocument();
-  });
-
-  it("dice que la cola está al día cuando no queda nada", () => {
-    render(
-      <SidebarNav
-        resumen={{
-          pendientes: 0,
-          porRiesgo: { rojo: 0, ambar: 0, verde: 0 },
-          incidencias: 0,
-          masApremiante: null,
-          interconsultasPendientes: 0,
-          interconsultasUrgentes: 0,
-        }}
-      />,
-    );
-    expect(screen.getByText(/la cola está al día/i)).toBeInTheDocument();
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
   it("el botón de secciones despliega el menú en pantallas chicas", async () => {

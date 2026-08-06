@@ -1,6 +1,7 @@
 import { Chip } from "@/components/ui/chip";
 import { Semaforo, ETIQUETA_RIESGO } from "@/components/ui/semaforo";
-import { DIAS_GES_POR_VENCER, DIAS_SIN_MOVIMIENTO } from "@/lib/dominio/tipos";
+import { esperaLegible } from "@/lib/dominio/espera";
+import { DIAS_ESPERA_CRITICA, DIAS_SIN_MOVIMIENTO } from "@/lib/dominio/tipos";
 import type { Episodio } from "@/lib/api/contrato";
 
 /**
@@ -10,37 +11,21 @@ import type { Episodio } from "@/lib/api/contrato";
 function razonesDelNivel(item: Episodio): string[] {
   const lista: string[] = [];
 
-  if (item.ges.aplica && item.ges.vencido) {
-    lista.push(`El plazo GES de ${item.ges.plazo} días ya venció.`);
-  } else if (item.ges.aplica && (item.ges.plazo ?? 0) - (item.ges.diaActual ?? 0) <= DIAS_GES_POR_VENCER) {
-    lista.push(
-      `Quedan ${(item.ges.plazo ?? 0) - (item.ges.diaActual ?? 0)} días del plazo GES de ${item.ges.plazo}.`,
-    );
+  // El egreso es lo que fija el nivel de un caso cerrado: `clasificarRiesgo`
+  // corta ahí, antes de mirar la espera, y este panel corta en el mismo punto.
+  // Devuelve su propia razón en vez de una lista vacía porque el respaldo
+  // genérico —«espera dentro del umbral y con movimiento reciente»— sería falso
+  // para un egresado que sí acumuló años de espera antes del alta.
+  if (item.cerrado) {
+    return ["El episodio ya egresó: un caso atendido deja de evaluarse por su espera acumulada."];
+  }
+
+  if (item.diasEspera > DIAS_ESPERA_CRITICA) {
+    lista.push(`Lleva ${esperaLegible(item.diasEspera)} en espera, sobre el umbral crítico.`);
   }
 
   if (item.diasSinMovimiento > DIAS_SIN_MOVIMIENTO) {
     lista.push(`Lleva ${item.diasSinMovimiento} días sin ningún movimiento registrado.`);
-  }
-
-  return lista;
-}
-
-/**
- * Señales sobre la calidad de los datos. Importan para el trabajo humano, pero
- * no mueven el nivel de riesgo.
- *
- * La cobertura de fuentes no entra aquí: el contrato no envía los hitos en las
- * listas, para no multiplicar el payload de una pantalla que no los usa. Vive
- * en la ficha del paciente, a la que este panel enlaza.
- */
-function otrasSenales(item: Episodio): string[] {
-  const lista: string[] = [];
-
-  if (item.cerrado) {
-    lista.push("El episodio ya egresó: dejó de estar en espera.");
-  }
-  if (item.diasEspera > 180) {
-    lista.push(`Lleva ${item.diasEspera} días en lista, más de medio año.`);
   }
 
   return lista;
@@ -69,7 +54,6 @@ export function PanelAgentes({ item }: { item: Episodio | null }) {
   }
 
   const nivel = razonesDelNivel(item);
-  const senales = otrasSenales(item);
 
   return (
     <aside className="w-64 shrink-0 border-l border-tinta bg-superficie p-4">
@@ -88,19 +72,17 @@ export function PanelAgentes({ item }: { item: Episodio | null }) {
         razones={
           nivel.length > 0
             ? nivel
-            : ["En plazo y con movimiento reciente: nada elevó el nivel de este caso."]
+            : ["Espera dentro del umbral y con movimiento reciente: nada elevó el nivel de este caso."]
         }
       />
 
-      {senales.length > 0 && (
-        <ListaRazones titulo="Otras señales del Recolector" razones={senales} />
-      )}
-
+      {/* La cobertura de fuentes no se muestra aquí: el contrato no envía los
+          hitos en las listas, para no multiplicar el payload de una pantalla
+          que no los usa. Vive en la ficha, a la que este panel enlaza. */}
       <p className="mt-4 text-xs opacity-60">
         La trazabilidad del caso —qué hito respalda cada fuente y dónde hay
         vacíos— está en la ficha del paciente.
       </p>
-
     </aside>
   );
 }

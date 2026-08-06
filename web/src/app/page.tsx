@@ -16,6 +16,7 @@ import {
   resumenPorPrioridad,
   type RangoEspera,
 } from "@/lib/dominio/espera";
+import { DIAS_ESPERA_CRITICA } from "@/lib/dominio/tipos";
 
 export default async function DashboardPage({
   searchParams,
@@ -43,6 +44,13 @@ export default async function DashboardPage({
 
   const prioridad = resumenPorPrioridad(episodios);
   const filaActiva = porEspecialidad.find((e) => e.nombre === activa);
+
+  // Los egresados quedan fuera: siguen acumulando días desde su ingreso, pero
+  // ya no esperan. Contarlos haría que «Espera crítica» superara a «En espera»,
+  // que sí los excluye, en la misma fila de tarjetas.
+  const criticos = episodios.filter(
+    (e) => !e.cerrado && e.diasEspera > DIAS_ESPERA_CRITICA,
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -126,10 +134,10 @@ export default async function DashboardPage({
           detalle={`${prioridad.alta} de prioridad alta · ${prioridad.media} media · ${prioridad.baja} baja`}
         />
         <KpiCard
-          etiqueta="Fuera de plazo"
-          valor={metricas.fueraDePlazo.toLocaleString("es-CL")}
-          detalle="episodios GES vencidos"
-          alerta={metricas.fueraDePlazo > 0}
+          etiqueta="Espera crítica"
+          valor={criticos.length.toLocaleString("es-CL")}
+          detalle={`más de ${esperaLegible(DIAS_ESPERA_CRITICA)} esperando`}
+          alerta={criticos.length > 0}
         />
         <KpiCard
           etiqueta="Sin movimiento"
@@ -176,7 +184,7 @@ export default async function DashboardPage({
             </Link>
           </p>
         ) : (
-          <Tabla encabezados={["Nivel", "Paciente", "Especialidad", "Espera", "Plazo"]}>
+          <Tabla encabezados={["Nivel", "Paciente", "Especialidad", "Espera"]}>
             {episodios.map((episodio) => (
               <FilaEpisodio key={episodio.id} item={episodio} />
             ))}

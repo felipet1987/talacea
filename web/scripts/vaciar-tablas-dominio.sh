@@ -13,7 +13,8 @@
 # Las claves foraneas obligan este orden sin CASCADE.
 set -euo pipefail
 
-COMPOSE="docker compose -f /Users/muruna/Documents/talacea/api/docker-compose.yml"
+RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
+COMPOSE="docker compose -f $RAIZ/docker-compose.yml"
 
 $COMPOSE exec -T db psql -U talacea -d talacea -c "
   DELETE FROM hito;

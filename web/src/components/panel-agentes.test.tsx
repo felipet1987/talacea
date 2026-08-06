@@ -16,12 +16,9 @@ const VERDE: Episodio = {
   establecimiento: "Hospital Regional",
   fechaIngreso: "2026-06-11",
   fechaUltimoMovimiento: "2026-08-01",
-  esGes: false,
-  plazoGesDias: null,
   diasEspera: 55,
   diasSinMovimiento: 4,
   riesgo: "verde",
-  ges: { aplica: false, diaActual: null, plazo: null, vencido: false },
   estadoRuta: "derivacion",
   cerrado: false,
 };
@@ -51,14 +48,40 @@ describe("PanelAgentes", () => {
     expect(screen.getByText(/ámbar/i)).toBeInTheDocument();
   });
 
-  it("señala aparte la espera de más de medio año", () => {
+  it("no repite la espera como señal aparte: la espera mueve el nivel", () => {
     render(<PanelAgentes item={AMBAR} />);
-    expect(screen.getByText(/324 días en lista/i)).toBeInTheDocument();
+    expect(screen.queryByText(/en lista/i)).not.toBeInTheDocument();
   });
 
-  it("marca el episodio egresado como fuera de espera", () => {
-    render(<PanelAgentes item={{ ...VERDE, cerrado: true }} />);
-    expect(screen.getByText(/dejó de estar en espera/i)).toBeInTheDocument();
+  it("explica el nivel del egresado por el egreso, y no por la espera", () => {
+    // Un egresado sigue acumulando días desde su ingreso, pero es verde: el
+    // panel no puede explicar un nivel que el criterio no le dio.
+    render(
+      <PanelAgentes
+        item={{ ...VERDE, diasEspera: 2190, diasSinMovimiento: 90, cerrado: true }}
+      />,
+    );
+    expect(screen.getByText(/ya egresó/i)).toBeInTheDocument();
+    expect(screen.queryByText(/umbral crítico/i)).not.toBeInTheDocument();
+  });
+
+  it("no afirma que un egresado esperó poco cuando esperó años", () => {
+    // El respaldo genérico habla de espera dentro del umbral y de movimiento
+    // reciente: para este caso las dos cosas son falsas.
+    render(
+      <PanelAgentes
+        item={{ ...VERDE, diasEspera: 2190, diasSinMovimiento: 90, cerrado: true }}
+      />,
+    );
+    expect(screen.queryByText(/dentro del umbral/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/movimiento reciente/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/nada elevó el nivel/i)).not.toBeInTheDocument();
+  });
+
+  it("el respaldo genérico sigue apareciendo cuando sí es cierto", () => {
+    // VERDE lleva 55 días de espera y 4 sin movimiento: ahí la frase no miente.
+    render(<PanelAgentes item={VERDE} />);
+    expect(screen.getByText(/nada elevó el nivel/i)).toBeInTheDocument();
   });
 
   it("remite a la ficha para la trazabilidad, que no viaja en las listas", () => {

@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fechaRelativa } from "@/lib/fecha";
 import type { Episodio } from "./tipos";
-import {
-  clasificarRiesgo,
-  diasEspera,
-  diasSinMovimiento,
-  estadoGes,
-} from "./riesgo";
+import { clasificarRiesgo, diasEspera, diasSinMovimiento } from "./riesgo";
 
 const HOY = new Date("2026-08-05T12:00:00Z");
 
@@ -32,8 +27,6 @@ function episodio(cambios: Partial<Episodio> = {}): Episodio {
     establecimiento: "Hospital A",
     fechaIngreso: "2026-08-01",
     fechaUltimoMovimiento: "2026-08-01",
-    esGes: false,
-    plazoGesDias: null,
     hitos: [],
     ...cambios,
   };
@@ -56,40 +49,6 @@ describe("diasSinMovimiento", () => {
       fechaUltimoMovimiento: "2026-07-26",
     });
     expect(diasSinMovimiento(e, HOY)).toBe(10);
-  });
-});
-
-describe("estadoGes", () => {
-  it("no aplica cuando el episodio no es GES", () => {
-    expect(estadoGes(episodio(), HOY)).toEqual({
-      aplica: false,
-      diaActual: 0,
-      plazo: 0,
-      vencido: false,
-    });
-  });
-
-  it("informa el día actual dentro del plazo", () => {
-    const e = episodio({
-      esGes: true,
-      plazoGesDias: 60,
-      fechaIngreso: "2026-06-08",
-    });
-    expect(estadoGes(e, HOY)).toEqual({
-      aplica: true,
-      diaActual: 58,
-      plazo: 60,
-      vencido: false,
-    });
-  });
-
-  it("marca vencido cuando la espera alcanza el plazo", () => {
-    const e = episodio({
-      esGes: true,
-      plazoGesDias: 60,
-      fechaIngreso: "2026-06-06",
-    });
-    expect(estadoGes(e, HOY).vencido).toBe(true);
   });
 });
 
@@ -122,5 +81,56 @@ describe("clasificarRiesgo", () => {
   it("lo demás es verde", () => {
     const episodio = episodioCon({ diasIngreso: 30, diasUltimoMovimiento: 3 });
     expect(clasificarRiesgo(episodio, HOY)).toBe("verde");
+  });
+
+  it("un episodio egresado es verde por larga que sea la espera acumulada", () => {
+    const base = episodioCon({ diasIngreso: 2190, diasUltimoMovimiento: 2 });
+
+    // El mismo caso, sin el egreso, es rojo: lo que lo baja a verde es el
+    // cierre, no la aritmética de la espera.
+    expect(clasificarRiesgo(base, HOY)).toBe("rojo");
+    expect(
+      clasificarRiesgo(
+        {
+          ...base,
+          hitos: [
+            {
+              id: "h1",
+              episodioId: base.id,
+              tipo: "egreso",
+              fecha: "2026-08-01",
+              fuentes: ["HIS"],
+              inconsistente: false,
+              observacion: null,
+            },
+          ],
+        },
+        HOY,
+      ),
+    ).toBe("verde");
+  });
+
+  it("un egreso sin respaldo de ninguna fuente no baja el nivel", () => {
+    // Un egreso que nadie confirma es un vacío de trazabilidad, no un cierre.
+    const base = episodioCon({ diasIngreso: 2190, diasUltimoMovimiento: 2 });
+    expect(
+      clasificarRiesgo(
+        {
+          ...base,
+          hitos: [
+            {
+              id: "h1",
+              episodioId: base.id,
+              tipo: "egreso",
+              fecha: "2026-08-01",
+              fuentes: [],
+              inconsistente: false,
+              observacion: null,
+            },
+          ],
+        },
+        HOY,
+      ),
+    ).toBe("rojo");
   });
 });
