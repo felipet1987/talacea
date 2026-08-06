@@ -24,7 +24,8 @@ set -euo pipefail
 # de un valor vacio real. Hay NULL genuinos entre las columnas comparadas (98 de
 # 500 pacientes tienen prevision NULL); sin la marca, un normalizador que
 # escribiera "" donde el original escribe NULL pasaria el diff sin verse.
-PSQL="docker compose -f /Users/muruna/Documents/talacea/api/docker-compose.yml exec -T db psql -U talacea -d talacea -At -P null='∅' -F|"
+RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
+PSQL="docker compose -f $RAIZ/docker-compose.yml exec -T db psql -U talacea -d talacea -At -P null='∅' -F|"
 
 echo "== pacientes"
 $PSQL -c "select rut, nombre, edad_rango, prevision, sexo, telefono, comuna, region
