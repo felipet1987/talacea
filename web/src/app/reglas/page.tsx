@@ -36,7 +36,7 @@ const REGLAS_RIESGO: Array<{
     titulo: "Sin movimiento registrado",
     condicion: `Pasaron más de ${DIAS_SIN_MOVIMIENTO} días desde el último registro, en cualquier nivel de la ruta.`,
     porque:
-      "Un caso que nadie toca hace un mes no está avanzando, aunque su plazo todavía dé holgura.",
+      "Un caso que nadie toca hace un mes no está avanzando, aunque su espera todavía no llegue al umbral crítico.",
   },
   {
     nivel: "verde",

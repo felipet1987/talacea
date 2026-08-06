@@ -112,7 +112,8 @@ const PLANTILLAS: PlantillaEpisodio[] = [
       },
     ],
   },
-  // Rojo: urgencia oncológica sin agendamiento.
+  // Verde: urgencia oncológica sin agendamiento, pero recién derivada. El
+  // criterio mira la espera acumulada, no la gravedad clínica del caso.
   {
     especialidad: "Hematología",
     diasIngreso: 27,
@@ -133,7 +134,7 @@ const PLANTILLAS: PlantillaEpisodio[] = [
       { tipo: "agendamiento", diasAtras: 42, fuentes: ["EXCEL_SOME"] },
     ],
   },
-  // Ámbar: espera muy larga, un solo respaldo documental.
+  // Rojo: espera muy larga, con un solo respaldo documental.
   {
     especialidad: "Urología",
     // Seis años de espera: la disparidad entre especialidades es el fenómeno
@@ -145,7 +146,7 @@ const PLANTILLAS: PlantillaEpisodio[] = [
       { tipo: "priorizacion", diasAtras: 2100, fuentes: ["SIGTE"] },
     ],
   },
-  // Ámbar: duplicado detectado.
+  // Rojo: espera muy larga, con duplicado detectado.
   {
     especialidad: "Cirugía General",
     diasIngreso: 1460,
@@ -190,7 +191,7 @@ const PLANTILLAS: PlantillaEpisodio[] = [
       { tipo: "agendamiento", diasAtras: 9, fuentes: ["EXCEL_SOME"] },
     ],
   },
-  // Verde: traumatología en plazo holgado.
+  // Verde: traumatología recién ingresada y con movimiento.
   {
     especialidad: "Traumatología",
     diasIngreso: 30,
@@ -210,7 +211,7 @@ const PLANTILLAS: PlantillaEpisodio[] = [
       { tipo: "priorizacion", diasAtras: null, fuentes: [] },
     ],
   },
-  // Rojo: urgencia obstétrica sin agendamiento.
+  // Verde: urgencia obstétrica sin agendamiento, pero recién derivada.
   {
     especialidad: "Obstetricia",
     diasIngreso: 26,
@@ -232,8 +233,8 @@ const PROPUESTAS_PENDIENTES: Array<{
   { indice: 1, motivo: "Espera sobre el umbral crítico y fechas inconsistentes entre HIS y SOME", accion: "Escalar a jefatura de servicio · resolver discrepancia de fecha" },
   { indice: 2, motivo: "Urgencia oncológica sin agendamiento a los 27 días de espera", accion: "Agendar dentro de la semana en Hospital Regional" },
   { indice: 3, motivo: "42 días sin movimiento tras el agendamiento", accion: "Confirmar hora con el paciente · registrar contacto" },
-  { indice: 4, motivo: "480 días de espera con un solo respaldo documental", accion: "Solicitar antecedentes al establecimiento de origen" },
-  { indice: 5, motivo: "330 días de espera sin gestión registrada desde la priorización", accion: "Reevaluar prioridad con el equipo quirúrgico" },
+  { indice: 4, motivo: "Seis años de espera con un solo respaldo documental", accion: "Solicitar antecedentes al establecimiento de origen" },
+  { indice: 5, motivo: "Cuatro años de espera sin gestión registrada desde la priorización", accion: "Reevaluar prioridad con el equipo quirúrgico" },
   { indice: 10, motivo: "Informe en PDF ilegible: la priorización no se pudo registrar", accion: "Solicitar reenvío del informe · priorizar manualmente" },
   { indice: 11, motivo: "Urgencia obstétrica sin agendamiento a los 26 días de espera", accion: "Agendar control con matrona esta semana" },
 ];

@@ -6,6 +6,7 @@ import { TimelineTrazabilidad } from "@/components/timeline-trazabilidad";
 import { Chip } from "@/components/ui/chip";
 import { Semaforo } from "@/components/ui/semaforo";
 import { Tarjeta } from "@/components/ui/tarjeta";
+import { esperaLegible } from "@/lib/dominio/espera";
 import { formatearRut } from "@/lib/dominio/rut";
 import { fechaCorta } from "@/lib/fecha";
 import { porcentaje } from "@/lib/numero";
@@ -54,10 +55,10 @@ export default async function PacientePage({
           {cerrado ? (
             <>
               <Chip tono="verde">Egresado</Chip>
-              <Chip>{diasEspera} días en total</Chip>
+              <Chip>{esperaLegible(diasEspera)} en total</Chip>
             </>
           ) : (
-            <Chip>{diasEspera} días de espera</Chip>
+            <Chip>{esperaLegible(diasEspera)} de espera</Chip>
           )}
         </div>
       </header>
